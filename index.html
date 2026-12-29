@@ -44,20 +44,13 @@
   #foodLayer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
   #plantLayer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
   .bubble { color: #ffffff; }
-  #careStatus {
-    align-self: center;
-    font-size: 13px;
-    color: #cfe8f7;
-    background: rgba(4, 26, 43, 0.75);
-    border-radius: 6px;
-    padding: 5px 9px;
-  }
   .fx {
     position: absolute;
     left: 0;
     top: 0;
     will-change: transform;
   }
+  .fx span { display: inline-block; }
   #hint {
     position: fixed;
     left: 12px;
@@ -279,6 +272,57 @@
       height: 100dvh;
     }
   }
+  /* Nur noch das Aquarium: Shop, Fischliste, Natur, Hinweis und Schalter ausgeblendet */
+  #nav, #panel, #shopPanel, #nature, #hint { display: none !important; }
+  /* Vokabel-Quiz vor dem Füttern */
+  #quiz { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 50; width: min(92vw, 360px); padding: 14px 16px; background: rgba(8, 14, 20, 0.92);
+    border: 1px solid #3c5a6e; border-radius: 10px; color: #e8f1f6; font: 15px/1.4 Inter, system-ui, sans-serif; }
+  #quiz[hidden] { display: none; }
+  #quiz .qDir { margin: 0 0 4px; font-size: 12px; opacity: .7; }
+  #quiz .qWord { margin: 0 0 10px; font-size: 20px; font-weight: 600; }
+  #quiz .qOpts { display: grid; gap: 8px; }
+  #quiz .qOpts button { font: inherit; padding: 9px 12px; background: #17303e; color: inherit;
+    border: 1px solid #3c5a6e; border-radius: 8px; cursor: pointer; text-align: left; }
+  #quiz .qOpts button:hover:not(:disabled) { background: #204155; }
+  #quiz .qOpts button:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+  #quiz .qOpts button:disabled { opacity: .45; cursor: default; }
+  #quiz .qFb { margin: 10px 0 0; min-height: 1.4em; font-size: 14px; }
+  #quiz .qHint { margin: 6px 0 0; font-size: 12px; opacity: .6; }
+  /* Futterleiste und Vokabel-Übung */
+  #foodBar { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left));
+    z-index: 40; display: flex; align-items: center; gap: 10px; font: 14px/1.2 Inter, system-ui, sans-serif;
+    color: #e8f1f6; background: rgba(8, 14, 20, 0.7); padding: 6px 8px 6px 12px; border-radius: 999px; }
+  #foodBar button { font: inherit; padding: 5px 12px; background: #17303e; color: inherit;
+    border: 1px solid #3c5a6e; border-radius: 999px; cursor: pointer; }
+  #foodBar button:hover { background: #204155; }
+  #foodCount { font-size: 16px; line-height: 1.15; font-weight: 700; letter-spacing: 1px; max-width: 46vw;
+    word-break: break-all; min-width: 4px; }
+  #foodBar button:focus-visible, #quiz button:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+  #quiz .qForm { display: flex; gap: 8px; }
+  #quiz .qForm input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; background: #0d1a23; color: inherit;
+    border: 1px solid #3c5a6e; border-radius: 8px; }
+  #quiz .qForm input:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+  #quiz .qForm input:disabled { opacity: .6; }
+  #quiz .qForm button { font: inherit; padding: 9px 14px; background: #17303e; color: inherit;
+    border: 1px solid #3c5a6e; border-radius: 8px; cursor: pointer; }
+  #quiz .qForm button:disabled { opacity: .45; cursor: default; }
+  #quiz .qRow { margin: 10px 0 0; text-align: right; }
+  #quiz .qRow button { font: inherit; padding: 6px 12px; background: transparent; color: inherit;
+    border: 1px solid #3c5a6e; border-radius: 8px; cursor: pointer; }
+  /* Lebensleiste oben rechts */
+  #lifeBar { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
+    z-index: 40; display: flex; align-items: center; gap: 8px; font: 13px/1.2 Inter, system-ui, sans-serif;
+    color: #e8f1f6; background: rgba(8, 14, 20, 0.7); padding: 6px 12px; border-radius: 999px; }
+  #lifeTrack { width: 110px; height: 10px; background: #1d2f3a; border-radius: 999px; overflow: hidden; }
+  #lifeFill { height: 100%; width: 100%; background: #7bed9f; border-radius: 999px; transition: width .4s ease, background-color .4s ease; }
+  #lifeFill.low { background: #ff6b6b; }
+  #lifeNum { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+  #restartBtn { font: inherit; padding: 4px 10px; background: #17303e; color: inherit;
+    border: 1px solid #3c5a6e; border-radius: 999px; cursor: pointer; }
+  #restartBtn:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+  #lifeBar.dead #lifeFill { width: 0; }
+  @media (max-width: 480px) { #lifeTrack { width: 70px; } }
 </style>
 </head>
 <body>
@@ -291,7 +335,6 @@
 
 <nav id="nav" aria-label="Ansichten">
   <button id="toggle" type="button" aria-expanded="false" aria-controls="panel" aria-label="Zwischen Aquarium und Fischliste wechseln">o</button>
-  <span id="careStatus" role="status"></span>
 </nav>
 
 <aside id="panel" aria-label="Fischliste und Zucht">
@@ -314,13 +357,6 @@
       <option value="4">4</option>
     </select>
     <button id="breed" type="button" disabled>Brüten</button>
-  </div>
-
-  <h2>Pflege</h2>
-  <p>Füttere deine Fische, indem du ins Becken klickst. Achte auf sauberes Wasser. Hungrige oder kranke Fische geht es schlechter. Wer zu lange wartet, kann Fische verlieren.</p>
-  <p id="careInfo"></p>
-  <div class="row">
-    <button id="waterBtn" type="button">Wasser wechseln</button>
   </div>
 
   <h2>Speichern</h2>
@@ -360,6 +396,30 @@
     <p id="catchStats"></p>
   </div>
 </section>
+
+<div id="quiz" role="dialog" aria-label="Vokabelfrage vor dem Füttern" hidden>
+  <p class="qDir" id="qDir"></p>
+  <p class="qWord" id="qWord"></p>
+  <form class="qForm" id="qForm" autocomplete="off">
+    <input type="text" id="qInput" aria-label="Deine Antwort" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+    <button type="submit" id="qCheck">Prüfen</button>
+  </form>
+  <p class="qFb" id="qFb" role="status" aria-live="polite"></p>
+  <p class="qHint">Schreibe die Übersetzung und drücke Enter. Jede richtige Antwort gibt einen Stern (*). Alle 10 Minuten verliert der Fisch einen (max. 100).</p>
+  <div class="qRow"><button type="button" id="quizClose">Schließen</button></div>
+</div>
+
+<div id="lifeBar" aria-label="Lebensleiste des Fisches">
+  <span class="lifeLabel">Leben</span>
+  <div id="lifeTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="lifeFill"></div></div>
+  <span id="lifeNum">100</span>
+  <button id="restartBtn" type="button" hidden>Neu starten</button>
+</div>
+
+<div id="foodBar">
+  <span id="foodCount" class="c11" aria-live="polite"></span>
+  <button id="practiceBtn" type="button" aria-expanded="false" aria-controls="quiz">Vokabeln üben</button>
+</div>
 
 <script>
 (() => {
@@ -404,9 +464,9 @@
   // 1-7: Fischfarben, 8/9: Seetang, 10: Schwebeteilchen, 11: Futter
   const PAL = [
     '', '#ffb347', '#ff6b6b', '#6bd3ff', '#c39bff', '#ffe066', '#7bed9f', '#f5f5f5',
-    '#2ecc71', '#1e9e5a', '#2b5d7a', '#ffd166'
+    '#2ecc71', '#1e9e5a', '#2b5d7a', '#ffd166', '#c8a96a'
   ];
-  const C_SEA1 = 8, C_SEA2 = 9, C_DUST = 10, C_FOOD = 11;
+  const C_SEA1 = 8, C_SEA2 = 9, C_DUST = 10, C_FOOD = 11, C_SAND = 12;
   const style = document.createElement('style');
   style.textContent = PAL.map((c, i) => i ? `.c${i}{color:${c}}` : '').join('');
   document.head.appendChild(style);
@@ -523,15 +583,22 @@
   let eggs = [];          // befruchtete Eier, die noch schlüpfen
   let shopStock = [];     // genau drei verfügbare Shop-Fische
   let coins = 30;
+  let foodCredit = 0;     // Futter aus richtigen Vokabelantworten
+  let life = 80;          // Leben des Fisches (0 bis 100); Teststart: 80
+  let lifeClock = Date.now();
+  let fishDead = false;
+  const LIFE_MAX = 100;
+  const LIFE_DECAY_MS = 10 * 60 * 1000;   // alle 10 Minuten verliert der Fisch einen Lebenspunkt
+  const LIFE_PER_FLAKE = 1;               // jede gefressene Flocke gibt 1 Lebenspunkt
   let shopOpen = false;
   const SHOP_COST = 10;
   const HATCH_MS = 8000;
   let selected = [];      // gewählte Elternfische (max. 2)
   let food = [];          // Futterflocken im Wasser
   let bubbles = [];       // Essgeräusche (weißer Text), die nach oben steigen
-  let water = 100;        // Wasserqualität in Prozent
   let nextId = 1;
   let t = 0, last = performance.now();
+  let frameDt = 0;        // Zeit seit dem letzten Bild (mit Tempo-Faktor)
   let natureOpen = false;
   let selectedHab = HABITATS[0];
   let pond = null;        // lebende Fische im gewählten Lebensraum
@@ -575,7 +642,7 @@
   // Schwarm: 's' (Schwarm) dominant gegenüber 'e' (Einzelgänger).
   function founderGenes() {
     return {
-      body: [pick(['s', 'l']), pick(['s', 'l'])],
+      body: ['l', 'l'],                       // nur die langgestaltige Form
       color: [ri(1, 7), ri(1, 7)],
       speed: [rnd(4, 10), rnd(4, 10)],
       depth: [pick(['o', 'm', 'u']), pick(['o', 'm', 'u'])],
@@ -614,7 +681,6 @@
     // Mutationen (selten)
     if (Math.random() < 0.08) { const k = ri(0, 1); g.shy[k] = clamp(g.shy[k] + rnd(-0.1, 0.1), 0, 1); }
     if (Math.random() < 0.08) { const k = ri(0, 1); g.rest[k] = clamp(g.rest[k] + rnd(-0.1, 0.1), 0, 1); }
-    if (Math.random() < 0.04) g.body[ri(0, 1)] = pick(['s', 'l']);
     if (Math.random() < 0.05) g.color[ri(0, 1)] = ri(1, 7);
     if (Math.random() < 0.10) {
       const k = ri(0, 1);
@@ -629,7 +695,7 @@
   // Erbanlagen eines Wildfisches aus dem Lebensraum
   function sampleGenes(h) {
     return {
-      body: [Math.random() < h.long ? 'l' : 's', Math.random() < h.long ? 'l' : 's'],
+      body: ['l', 'l'],                       // nur die langgestaltige Form
       color: [pick(h.colors), pick(h.colors)],
       speed: [rnd(h.speed[0], h.speed[1]), rnd(h.speed[0], h.speed[1])],
       depth: [weighted(h.depth), weighted(h.depth)],
@@ -655,8 +721,7 @@
       sc: (genes.size[0] + genes.size[1]) / 2,   // Größenfaktor
       nextTurn: rnd(4, 12),
       restT: 0,
-      hunger: 30,
-      health: 100,
+      phase: rnd(0, Math.PI * 2),  // Versatz der Körperbewegung
       el: null,
       dir: 0
     };
@@ -794,11 +859,1245 @@
     scheduleSave();
   }
 
+  // Französisch–Deutsch: die häufigsten Wörter (Auswahl, Übersetzung vereinfacht)
+  const VOCAB = [
+    ["de", "von"],
+    ["être", "sein"],
+    ["et", "und"],
+    ["à", "an"],
+    ["il", "er"],
+    ["avoir", "haben"],
+    ["je", "ich"],
+    ["pas", "nicht"],
+    ["que", "dass"],
+    ["qui", "wer"],
+    ["pour", "für"],
+    ["dans", "in"],
+    ["ce", "dieser"],
+    ["en", "in"],
+    ["un", "ein"],
+    ["une", "eine"],
+    ["son", "sein"],
+    ["il y a", "es gibt"],
+    ["sur", "auf"],
+    ["avec", "mit"],
+    ["ne", "nicht"],
+    ["se", "sich"],
+    ["pas du tout", "überhaupt nicht"],
+    ["plus", "mehr"],
+    ["par", "durch"],
+    ["pouvoir", "können"],
+    ["aller", "gehen"],
+    ["faire", "machen"],
+    ["dire", "sagen"],
+    ["mais", "aber"],
+    ["ou", "oder"],
+    ["si", "wenn"],
+    ["leur", "ihnen"],
+    ["comme", "wie"],
+    ["nous", "wir"],
+    ["vous", "ihr"],
+    ["ils", "sie"],
+    ["elle", "sie"],
+    ["on", "man"],
+    ["mon", "mein"],
+    ["ma", "meine"],
+    ["ton", "dein"],
+    ["ta", "deine"],
+    ["sa", "seine"],
+    ["notre", "unser"],
+    ["votre", "euer"],
+    ["cette", "diese"],
+    ["ces", "diese"],
+    ["où", "wo"],
+    ["quand", "wann"],
+    ["comment", "wie"],
+    ["pourquoi", "warum"],
+    ["combien", "wie viel"],
+    ["ici", "hier"],
+    ["là", "dort"],
+    ["très", "sehr"],
+    ["bien", "gut"],
+    ["aussi", "auch"],
+    ["encore", "noch"],
+    ["déjà", "schon"],
+    ["toujours", "immer"],
+    ["jamais", "nie"],
+    ["beaucoup", "viel"],
+    ["peu", "wenig"],
+    ["trop", "zu"],
+    ["tout", "alles"],
+    ["tous", "alle"],
+    ["toute", "ganze"],
+    ["rien", "nichts"],
+    ["personne", "niemand"],
+    ["non", "nein"],
+    ["oui", "ja"],
+    ["merci", "danke"],
+    ["bonjour", "guten Tag"],
+    ["bonsoir", "guten Abend"],
+    ["bonne nuit", "gute Nacht"],
+    ["au revoir", "auf Wiedersehen"],
+    ["salut", "hallo"],
+    ["s'il vous plaît", "bitte"],
+    ["pardon", "entschuldigung"],
+    ["d'accord", "einverstanden"],
+    ["peut-être", "vielleicht"],
+    ["bientôt", "bald"],
+    ["maintenant", "jetzt"],
+    ["aujourd'hui", "heute"],
+    ["demain", "morgen"],
+    ["hier", "gestern"],
+    ["chaque", "jeder"],
+    ["autre", "andere"],
+    ["même", "selbst"],
+    ["seul", "allein"],
+    ["ensemble", "zusammen"],
+    ["alors", "also"],
+    ["donc", "also"],
+    ["puis", "dann"],
+    ["ensuite", "danach"],
+    ["avant", "vor"],
+    ["après", "nach"],
+    ["depuis", "seit"],
+    ["pendant", "während"],
+    ["sans", "ohne"],
+    ["contre", "gegen"],
+    ["entre", "zwischen"],
+    ["vers", "in Richtung"],
+    ["chez", "bei"],
+    ["selon", "laut"],
+    ["malgré", "trotz"],
+    ["sous", "unter"],
+    ["dès", "ab"],
+    ["lors", "bei"],
+    ["près", "nahe"],
+    ["loin", "weit"],
+    ["dedans", "drinnen"],
+    ["dehors", "draußen"],
+    ["partout", "überall"],
+    ["quelque", "irgendein"],
+    ["quelques", "einige"],
+    ["plusieurs", "mehrere"],
+    ["chacun", "jeder"],
+    ["aucun", "kein"],
+    ["certain", "sicher"],
+    ["car", "denn"],
+    ["lui", "ihm"],
+    ["moi", "mir"],
+    ["toi", "dir"],
+    ["eux", "ihnen"],
+    ["celui", "derjenige"],
+    ["celle", "diejenige"],
+    ["ceux", "diejenigen"],
+    ["cela", "das"],
+    ["ça", "das"],
+    ["ceci", "dies"],
+    ["il est", "er ist"],
+    ["c'est", "das ist"],
+    ["voilà", "da ist"],
+    ["voici", "hier ist"],
+    ["homme", "Mann"],
+    ["femme", "Frau"],
+    ["enfant", "Kind"],
+    ["garçon", "Junge"],
+    ["fille", "Mädchen"],
+    ["père", "Vater"],
+    ["mère", "Mutter"],
+    ["frère", "Bruder"],
+    ["sœur", "Schwester"],
+    ["ami", "Freund"],
+    ["amie", "Freundin"],
+    ["famille", "Familie"],
+    ["gens", "Leute"],
+    ["monde", "Welt"],
+    ["pays", "Land"],
+    ["ville", "Stadt"],
+    ["village", "Dorf"],
+    ["maison", "Haus"],
+    ["chambre", "Zimmer"],
+    ["cuisine", "Küche"],
+    ["porte", "Tür"],
+    ["fenêtre", "Fenster"],
+    ["rue", "Straße"],
+    ["route", "Weg"],
+    ["école", "Schule"],
+    ["classe", "Klasse"],
+    ["université", "Universität"],
+    ["travail", "Arbeit"],
+    ["bureau", "Büro"],
+    ["entreprise", "Unternehmen"],
+    ["argent", "Geld"],
+    ["prix", "Preis"],
+    ["marché", "Markt"],
+    ["magasin", "Laden"],
+    ["temps", "Zeit"],
+    ["jour", "Tag"],
+    ["nuit", "Nacht"],
+    ["matin", "Morgen"],
+    ["soir", "Abend"],
+    ["semaine", "Woche"],
+    ["mois", "Monat"],
+    ["année", "Jahr"],
+    ["heure", "Stunde"],
+    ["minute", "Minute"],
+    ["moment", "Moment"],
+    ["fois", "Mal"],
+    ["vie", "Leben"],
+    ["mort", "Tod"],
+    ["main", "Hand"],
+    ["tête", "Kopf"],
+    ["œil", "Auge"],
+    ["yeux", "Augen"],
+    ["visage", "Gesicht"],
+    ["cœur", "Herz"],
+    ["corps", "Körper"],
+    ["pied", "Fuß"],
+    ["bras", "Arm"],
+    ["jambe", "Bein"],
+    ["dos", "Rücken"],
+    ["nez", "Nase"],
+    ["bouche", "Mund"],
+    ["oreille", "Ohr"],
+    ["cheveux", "Haare"],
+    ["eau", "Wasser"],
+    ["feu", "Feuer"],
+    ["air", "Luft"],
+    ["terre", "Erde"],
+    ["soleil", "Sonne"],
+    ["lune", "Mond"],
+    ["étoile", "Stern"],
+    ["ciel", "Himmel"],
+    ["mer", "Meer"],
+    ["rivière", "Fluss"],
+    ["lac", "See"],
+    ["océan", "Ozean"],
+    ["montagne", "Berg"],
+    ["forêt", "Wald"],
+    ["arbre", "Baum"],
+    ["fleur", "Blume"],
+    ["plante", "Pflanze"],
+    ["herbe", "Gras"],
+    ["pierre", "Stein"],
+    ["sable", "Sand"],
+    ["poisson", "Fisch"],
+    ["oiseau", "Vogel"],
+    ["chien", "Hund"],
+    ["chat", "Katze"],
+    ["cheval", "Pferd"],
+    ["animal", "Tier"],
+    ["bateau", "Boot"],
+    ["voiture", "Auto"],
+    ["train", "Zug"],
+    ["vélo", "Fahrrad"],
+    ["avion", "Flugzeug"],
+    ["gare", "Bahnhof"],
+    ["aéroport", "Flughafen"],
+    ["pain", "Brot"],
+    ["lait", "Milch"],
+    ["vin", "Wein"],
+    ["café", "Kaffee"],
+    ["thé", "Tee"],
+    ["fromage", "Käse"],
+    ["viande", "Fleisch"],
+    ["légume", "Gemüse"],
+    ["fruit", "Obst"],
+    ["pomme", "Apfel"],
+    ["sucre", "Zucker"],
+    ["sel", "Salz"],
+    ["beurre", "Butter"],
+    ["œuf", "Ei"],
+    ["repas", "Mahlzeit"],
+    ["restaurant", "Restaurant"],
+    ["table", "Tisch"],
+    ["chaise", "Stuhl"],
+    ["lit", "Bett"],
+    ["livre", "Buch"],
+    ["journal", "Zeitung"],
+    ["lettre", "Brief"],
+    ["papier", "Papier"],
+    ["stylo", "Stift"],
+    ["image", "Bild"],
+    ["musique", "Musik"],
+    ["film", "Film"],
+    ["jeu", "Spiel"],
+    ["sport", "Sport"],
+    ["match", "Spiel"],
+    ["couleur", "Farbe"],
+    ["rouge", "rot"],
+    ["bleu", "blau"],
+    ["vert", "grün"],
+    ["jaune", "gelb"],
+    ["blanc", "weiß"],
+    ["noir", "schwarz"],
+    ["gris", "grau"],
+    ["orange", "orange"],
+    ["rose", "rosa"],
+    ["brun", "braun"],
+    ["nom", "Name"],
+    ["mot", "Wort"],
+    ["langue", "Sprache"],
+    ["question", "Frage"],
+    ["réponse", "Antwort"],
+    ["idée", "Idee"],
+    ["histoire", "Geschichte"],
+    ["problème", "Problem"],
+    ["solution", "Lösung"],
+    ["raison", "Grund"],
+    ["exemple", "Beispiel"],
+    ["chose", "Sache"],
+    ["place", "Platz"],
+    ["côté", "Seite"],
+    ["partie", "Teil"],
+    ["fin", "Ende"],
+    ["début", "Anfang"],
+    ["centre", "Zentrum"],
+    ["pièce", "Stück"],
+    ["morceau", "Stück"],
+    ["groupe", "Gruppe"],
+    ["projet", "Projekt"],
+    ["service", "Dienst"],
+    ["santé", "Gesundheit"],
+    ["médecin", "Arzt"],
+    ["hôpital", "Krankenhaus"],
+    ["droit", "Recht"],
+    ["loi", "Gesetz"],
+    ["gouvernement", "Regierung"],
+    ["politique", "Politik"],
+    ["guerre", "Krieg"],
+    ["paix", "Frieden"],
+    ["liberté", "Freiheit"],
+    ["énergie", "Energie"],
+    ["électricité", "Strom"],
+    ["environnement", "Umwelt"],
+    ["nature", "Natur"],
+    ["climat", "Klima"],
+    ["température", "Temperatur"],
+    ["vent", "Wind"],
+    ["pluie", "Regen"],
+    ["neige", "Schnee"],
+    ["nuage", "Wolke"],
+    ["froid", "kalt"],
+    ["chaud", "warm"],
+    ["grand", "groß"],
+    ["petit", "klein"],
+    ["bon", "gut"],
+    ["mauvais", "schlecht"],
+    ["nouveau", "neu"],
+    ["vieux", "alt"],
+    ["jeune", "jung"],
+    ["beau", "schön"],
+    ["joli", "hübsch"],
+    ["long", "lang"],
+    ["court", "kurz"],
+    ["haut", "hoch"],
+    ["bas", "niedrig"],
+    ["facile", "leicht"],
+    ["difficile", "schwierig"],
+    ["important", "wichtig"],
+    ["possible", "möglich"],
+    ["vrai", "wahr"],
+    ["faux", "falsch"],
+    ["premier", "erster"],
+    ["dernier", "letzter"],
+    ["heureux", "glücklich"],
+    ["triste", "traurig"],
+    ["content", "zufrieden"],
+    ["fatigué", "müde"],
+    ["rapide", "schnell"],
+    ["lent", "langsam"],
+    ["cher", "teuer"],
+    ["propre", "sauber"],
+    ["sale", "schmutzig"],
+    ["plein", "voll"],
+    ["vide", "leer"],
+    ["ouvert", "offen"],
+    ["fermé", "geschlossen"],
+    ["libre", "frei"],
+    ["occupé", "beschäftigt"],
+    ["riche", "reich"],
+    ["pauvre", "arm"],
+    ["fort", "stark"],
+    ["faible", "schwach"],
+    ["lourd", "schwer"],
+    ["léger", "leicht"],
+    ["doux", "sanft"],
+    ["dur", "hart"],
+    ["fou", "verrückt"],
+    ["sage", "brav"],
+    ["malade", "krank"],
+    ["prêt", "bereit"],
+    ["venir", "kommen"],
+    ["vouloir", "wollen"],
+    ["savoir", "wissen"],
+    ["voir", "sehen"],
+    ["prendre", "nehmen"],
+    ["donner", "geben"],
+    ["mettre", "setzen, legen, stellen"],
+    ["falloir", "müssen"],
+    ["devoir", "müssen"],
+    ["croire", "glauben"],
+    ["trouver", "finden"],
+    ["passer", "vorbeigehen"],
+    ["arriver", "ankommen"],
+    ["rester", "bleiben"],
+    ["sentir", "fühlen"],
+    ["connaître", "kennen"],
+    ["comprendre", "verstehen"],
+    ["attendre", "warten"],
+    ["demander", "fragen"],
+    ["penser", "denken"],
+    ["écrire", "schreiben"],
+    ["lire", "lesen"],
+    ["manger", "essen"],
+    ["boire", "trinken"],
+    ["dormir", "schlafen"],
+    ["courir", "laufen"],
+    ["partir", "abreisen"],
+    ["sortir", "hinausgehen"],
+    ["ouvrir", "öffnen"],
+    ["fermer", "schließen"],
+    ["acheter", "kaufen"],
+    ["vendre", "verkaufen"],
+    ["payer", "bezahlen"],
+    ["jouer", "spielen"],
+    ["travailler", "arbeiten"],
+    ["habiter", "wohnen"],
+    ["chercher", "suchen"],
+    ["regarder", "anschauen"],
+    ["écouter", "zuhören"],
+    ["entendre", "hören"],
+    ["appeler", "rufen"],
+    ["aider", "helfen"],
+    ["marcher", "gehen zu Fuß"],
+    ["tomber", "fallen"],
+    ["montrer", "zeigen"],
+    ["changer", "ändern"],
+    ["commencer", "anfangen"],
+    ["finir", "beenden"],
+    ["décider", "entscheiden"],
+    ["espérer", "hoffen"],
+    ["rencontrer", "treffen"],
+    ["quitter", "verlassen"],
+    ["parler", "sprechen"],
+    ["aimer", "lieben"],
+    ["laisser", "lassen"],
+    ["porter", "tragen"],
+    ["tenir", "halten"],
+    ["rendre", "zurückgeben"],
+    ["suivre", "folgen"],
+    ["vivre", "leben"],
+    ["mourir", "sterben"],
+    ["naître", "geboren werden"],
+    ["réussir", "gelingen"],
+    ["choisir", "wählen"],
+    ["répondre", "antworten"],
+    ["apprendre", "lernen"],
+    ["oublier", "vergessen"],
+    ["souvenir", "erinnern"],
+    ["rappeler", "zurückrufen"],
+    ["servir", "dienen"],
+    ["essayer", "versuchen"],
+    ["gagner", "gewinnen"],
+    ["perdre", "verlieren"],
+    ["toucher", "berühren"],
+    ["frapper", "schlagen"],
+    ["tirer", "ziehen"],
+    ["pousser", "schieben"],
+    ["couper", "schneiden"],
+    ["laver", "waschen"],
+    ["nettoyer", "reinigen"],
+    ["cuisiner", "kochen"],
+    ["réparer", "reparieren"],
+    ["construire", "bauen"],
+    ["utiliser", "benutzen"],
+    ["emporter", "mitnehmen"],
+    ["nager", "schwimmen"],
+    ["voler", "fliegen"],
+    ["sauter", "springen"],
+    ["danser", "tanzen"],
+    ["chanter", "singen"],
+    ["rire", "lachen"],
+    ["pleurer", "weinen"],
+    ["sourire", "lächeln"],
+    ["valoir", "wert sein"],
+    ["exister", "existieren"],
+    ["devenir", "werden"],
+    ["paraître", "erscheinen"],
+    ["sembler", "scheinen"],
+    ["expliquer", "erklären"],
+    ["présenter", "vorstellen"],
+    ["proposer", "vorschlagen"],
+    ["accepter", "akzeptieren"],
+    ["refuser", "ablehnen"],
+    ["autoriser", "erlauben"],
+    ["interdire", "verbieten"],
+    ["protéger", "schützen"],
+    ["sauver", "retten"],
+    ["détruire", "zerstören"],
+    ["créer", "erschaffen"],
+    ["produire", "herstellen"],
+    ["organiser", "organisieren"],
+    ["préparer", "vorbereiten"],
+    ["étudier", "studieren"],
+    ["visiter", "besuchen"],
+    ["voyager", "reisen"],
+    ["rentrer", "heimkehren"],
+    ["retourner", "zurückkehren"],
+    ["arrêter", "anhalten"],
+    ["continuer", "weitermachen"],
+    ["durer", "dauern"],
+    ["manquer", "fehlen"],
+    ["ajouter", "hinzufügen"],
+    ["enlever", "entfernen"],
+    ["allumer", "anzünden"],
+    ["éteindre", "ausschalten"],
+    ["remplir", "füllen"],
+    ["vider", "leeren"],
+    ["nourrir", "füttern"],
+    ["soigner", "pflegen"],
+    ["se promener", "spazieren gehen"],
+    ["se souvenir", "sich erinnern"],
+    ["s'appeler", "heißen"],
+    ["s'asseoir", "sich setzen"],
+    ["se lever", "aufstehen"],
+    ["deux", "zwei"],
+    ["trois", "drei"],
+    ["quatre", "vier"],
+    ["cinq", "fünf"],
+    ["six", "sechs"],
+    ["sept", "sieben"],
+    ["huit", "acht"],
+    ["neuf", "neun"],
+    ["dix", "zehn"],
+    ["onze", "elf"],
+    ["douze", "zwölf"],
+    ["treize", "dreizehn"],
+    ["quatorze", "vierzehn"],
+    ["quinze", "fünfzehn"],
+    ["seize", "sechzehn"],
+    ["dix-sept", "siebzehn"],
+    ["dix-huit", "achtzehn"],
+    ["dix-neuf", "neunzehn"],
+    ["vingt", "zwanzig"],
+    ["trente", "dreißig"],
+    ["quarante", "vierzig"],
+    ["cinquante", "fünfzig"],
+    ["soixante", "sechzig"],
+    ["soixante-dix", "siebzig"],
+    ["quatre-vingts", "achtzig"],
+    ["quatre-vingt-dix", "neunzig"],
+    ["cent", "hundert"],
+    ["mille", "tausend"],
+    ["million", "Million"],
+    ["zéro", "null"],
+    ["deuxième", "zweiter"],
+    ["troisième", "dritter"],
+    ["lundi", "Montag"],
+    ["mardi", "Dienstag"],
+    ["mercredi", "Mittwoch"],
+    ["jeudi", "Donnerstag"],
+    ["vendredi", "Freitag"],
+    ["samedi", "Samstag"],
+    ["dimanche", "Sonntag"],
+    ["janvier", "Januar"],
+    ["février", "Februar"],
+    ["mars", "März"],
+    ["avril", "April"],
+    ["mai", "Mai"],
+    ["juin", "Juni"],
+    ["juillet", "Juli"],
+    ["août", "August"],
+    ["septembre", "September"],
+    ["octobre", "Oktober"],
+    ["novembre", "November"],
+    ["décembre", "Dezember"],
+    ["printemps", "Frühling"],
+    ["été", "Sommer"],
+    ["automne", "Herbst"],
+    ["hiver", "Winter"],
+    ["midi", "Mittag"],
+    ["minuit", "Mitternacht"],
+    ["hier soir", "gestern Abend"],
+    ["souvent", "oft"],
+    ["parfois", "manchmal"],
+    ["rarement", "selten"],
+    ["enfin", "endlich"],
+    ["tard", "spät"],
+    ["tôt", "früh"],
+    ["vite", "schnell"],
+    ["lentement", "langsam"],
+    ["doucement", "sanft"],
+    ["exactement", "genau"],
+    ["environ", "ungefähr"],
+    ["presque", "fast"],
+    ["vraiment", "wirklich"],
+    ["surtout", "vor allem"],
+    ["seulement", "nur"],
+    ["ainsi", "so"],
+    ["pourtant", "trotzdem"],
+    ["cependant", "jedoch"],
+    ["néanmoins", "dennoch"],
+    ["alors que", "während"],
+    ["bien sûr", "natürlich"],
+    ["bien entendu", "selbstverständlich"],
+    ["en effet", "tatsächlich"],
+    ["par exemple", "zum Beispiel"],
+    ["c'est-à-dire", "das heißt"],
+    ["tout de suite", "sofort"],
+    ["tout le monde", "alle Leute"],
+    ["quelque chose", "etwas"],
+    ["quelqu'un", "jemand"],
+    ["n'importe quoi", "egal was"],
+    ["autant", "ebenso viel"],
+    ["moins", "weniger"],
+    ["meilleur", "besser"],
+    ["pire", "schlimmer"],
+    ["mieux", "besser"],
+    ["bon marché", "billig"],
+    ["ailleurs", "anderswo"],
+    ["devant", "vor"],
+    ["derrière", "hinter"],
+    ["à côté", "daneben"],
+    ["au-dessus", "darüber"],
+    ["au-dessous", "darunter"],
+    ["autour", "um herum"],
+    ["parmi", "unter"],
+    ["pendant que", "während"],
+    ["jusque", "bis"],
+    ["hors", "außerhalb"],
+    ["avant-hier", "vorgestern"],
+    ["après-demain", "übermorgen"],
+    ["tandis que", "während"],
+    ["lorsque", "als"],
+    ["puisque", "da"],
+    ["bien que", "obwohl"],
+    ["parce que", "weil"],
+    ["pour que", "damit"],
+    ["afin de", "um zu"],
+    ["quoique", "obgleich"],
+    ["sinon", "sonst"],
+    ["sauf", "außer"],
+    ["hormis", "abgesehen von"],
+    ["concernant", "bezüglich"],
+    ["durant", "während"],
+    ["envers", "gegenüber"],
+    ["face à", "gegenüber"],
+    ["grâce à", "dank"],
+    ["à cause de", "wegen"],
+    ["au lieu de", "anstatt"],
+    ["à travers", "durch"],
+    ["malgré tout", "trotz allem"],
+    ["entrer", "hineingehen"],
+    ["descendre", "hinuntergehen"],
+    ["monter", "hinaufgehen"],
+    ["revenir", "zurückkommen"],
+    ["retenir", "behalten"],
+    ["obtenir", "erhalten"],
+    ["convenir", "passen"],
+    ["souffrir", "leiden"],
+    ["offrir", "anbieten"],
+    ["cuire", "kochen lassen"],
+    ["conduire", "fahren"],
+    ["plaire", "gefallen"],
+    ["craindre", "fürchten"],
+    ["battre", "schlagen"],
+    ["recevoir", "bekommen"],
+    ["apercevoir", "erblicken"],
+    ["prévoir", "vorhersehen"],
+    ["vouloir bien", "gern tun"],
+    ["valoir la peine", "sich lohnen"],
+    ["faire attention", "aufpassen"],
+    ["faire semblant", "so tun"],
+    ["avoir lieu", "stattfinden"],
+    ["avoir peur", "Angst haben"],
+    ["avoir faim", "Hunger haben"],
+    ["avoir soif", "Durst haben"],
+    ["avoir raison", "recht haben"],
+    ["avoir tort", "unrecht haben"],
+    ["avoir besoin", "brauchen"],
+    ["avoir envie", "Lust haben"],
+    ["avoir l'air", "aussehen"],
+    ["il faut", "man muss"],
+    ["il pleut", "es regnet"],
+    ["il neige", "es schneit"],
+    ["il fait beau", "das Wetter ist schön"],
+    ["il fait froid", "es ist kalt"],
+    ["il fait chaud", "es ist warm"],
+    ["il est tard", "es ist spät"],
+    ["il y avait", "es gab"],
+    ["allô", "hallo (Telefon)"],
+    ["ça va", "geht es dir gut"],
+    ["ça marche", "das klappt"],
+    ["à bientôt", "bis bald"],
+    ["à demain", "bis morgen"],
+    ["bon appétit", "guten Appetit"],
+    ["bonne journée", "schönen Tag"],
+    ["bon voyage", "gute Reise"],
+    ["bon courage", "viel Mut"],
+    ["félicitations", "herzlichen Glückwunsch"],
+    ["bienvenue", "willkommen"],
+    ["enchanté", "angenehm"],
+    ["pardonnez-moi", "verzeihen Sie"],
+    ["désolé", "es tut mir leid"],
+    ["tant pis", "Pech gehabt"],
+    ["tant mieux", "umso besser"],
+    ["dommage", "schade"],
+    ["bravo", "bravo"],
+    ["d'abord", "zuerst"],
+    ["phrase", "Satz"],
+    ["texte", "Text"],
+    ["bibliothèque", "Bibliothek"],
+    ["dictionnaire", "Wörterbuch"],
+    ["grammaire", "Grammatik"],
+    ["examen", "Prüfung"],
+    ["leçon", "Unterricht"],
+    ["cours", "Kurs"],
+    ["élève", "Schüler"],
+    ["étudiant", "Student"],
+    ["professeur", "Lehrer"],
+    ["maître", "Meister"],
+    ["apprentissage", "Lernen"],
+    ["culture", "Kultur"],
+    ["art", "Kunst"],
+    ["peinture", "Malerei"],
+    ["théâtre", "Theater"],
+    ["concert", "Konzert"],
+    ["spectacle", "Vorstellung"],
+    ["public", "Publikum"],
+    ["émission", "Sendung"],
+    ["télévision", "Fernsehen"],
+    ["radio", "Radio"],
+    ["ordinateur", "Computer"],
+    ["téléphone", "Telefon"],
+    ["internet", "Internet"],
+    ["site", "Website"],
+    ["message", "Nachricht"],
+    ["courriel", "E-Mail"],
+    ["adresse", "Adresse"],
+    ["numéro", "Nummer"],
+    ["code", "Code"],
+    ["clé", "Schlüssel"],
+    ["sac", "Tasche"],
+    ["valise", "Koffer"],
+    ["vêtement", "Kleidung"],
+    ["robe", "Kleid"],
+    ["chemise", "Hemd"],
+    ["pantalon", "Hose"],
+    ["chapeau", "Hut"],
+    ["chaussure", "Schuh"],
+    ["manteau", "Mantel"],
+    ["bijou", "Schmuck"],
+    ["montre", "Uhr"],
+    ["lunettes", "Brille"],
+    ["parapluie", "Regenschirm"],
+    ["miroir", "Spiegel"],
+    ["savon", "Seife"],
+    ["serviette", "Handtuch"],
+    ["douche", "Dusche"],
+    ["bain", "Bad"],
+    ["toilette", "Toilette"],
+    ["jardin", "Garten"],
+    ["balcon", "Balkon"],
+    ["escalier", "Treppe"],
+    ["étage", "Stockwerk"],
+    ["toit", "Dach"],
+    ["mur", "Wand"],
+    ["plancher", "Fußboden"],
+    ["plafond", "Decke"],
+    ["lampe", "Lampe"],
+    ["ampoule", "Glühbirne"],
+    ["frigo", "Kühlschrank"],
+    ["four", "Ofen"],
+    ["assiette", "Teller"],
+    ["verre", "Glas"],
+    ["tasse", "Tasse"],
+    ["bol", "Schüssel"],
+    ["couteau", "Messer"],
+    ["fourchette", "Gabel"],
+    ["cuillère", "Löffel"],
+    ["bouteille", "Flasche"],
+    ["boîte", "Dose"],
+    ["sac plastique", "Plastiktüte"],
+    ["panier", "Korb"],
+    ["marché aux puces", "Flohmarkt"],
+    ["euro", "Euro"],
+    ["monnaie", "Kleingeld"],
+    ["banque", "Bank"],
+    ["carte", "Karte"],
+    ["compte", "Konto"],
+    ["impôt", "Steuer"],
+    ["facture", "Rechnung"],
+    ["client", "Kunde"],
+    ["vendeur", "Verkäufer"],
+    ["boulangerie", "Bäckerei"],
+    ["boucherie", "Metzgerei"],
+    ["pharmacie", "Apotheke"],
+    ["poste", "Post"],
+    ["mairie", "Rathaus"],
+    ["église", "Kirche"],
+    ["château", "Schloss"],
+    ["musée", "Museum"],
+    ["parc", "Park"],
+    ["plage", "Strand"],
+    ["piscine", "Schwimmbad"],
+    ["hôtel", "Hotel"],
+    ["auberge", "Herberge"],
+    ["chambre d'hôtes", "Gästezimmer"],
+    ["vacances", "Ferien"],
+    ["voyage", "Reise"],
+    ["billet", "Fahrkarte"],
+    ["ticket", "Ticket"],
+    ["passeport", "Pass"],
+    ["frontière", "Grenze"],
+    ["douane", "Zoll"],
+    ["taxi", "Taxi"],
+    ["bus", "Bus"],
+    ["métro", "U-Bahn"],
+    ["moto", "Motorrad"],
+    ["camion", "LKW"],
+    ["piéton", "Fußgänger"],
+    ["trottoir", "Bürgersteig"],
+    ["carrefour", "Kreuzung"],
+    ["pont", "Brücke"],
+    ["tunnel", "Tunnel"],
+    ["colline", "Hügel"],
+    ["vallée", "Tal"],
+    ["désert", "Wüste"],
+    ["île", "Insel"],
+    ["côte", "Küste"],
+    ["port", "Hafen"],
+    ["falaise", "Klippe"],
+    ["glace", "Eis"],
+    ["source", "Quelle"],
+    ["cascade", "Wasserfall"],
+    ["marais", "Sumpf"],
+    ["volcan", "Vulkan"],
+    ["caillou", "Kiesel"],
+    ["roche", "Fels"],
+    ["argile", "Ton"],
+    ["boue", "Schlamm"],
+    ["vague", "Welle"],
+    ["courant", "Strömung"],
+    ["goutte", "Tropfen"],
+    ["flaque", "Pfütze"],
+    ["brume", "Nebel"],
+    ["orage", "Gewitter"],
+    ["éclair", "Blitz"],
+    ["tonnerre", "Donner"],
+    ["tempête", "Sturm"],
+    ["grêle", "Hagel"],
+    ["gel", "Frost"],
+    ["chaleur", "Hitze"],
+    ["ombre", "Schatten"],
+    ["lumière", "Licht"],
+    ["obscurité", "Dunkelheit"],
+    ["bruit", "Lärm"],
+    ["silence", "Stille"],
+    ["odeur", "Geruch"],
+    ["goût", "Geschmack"],
+    ["rêve", "Traum"],
+    ["peur", "Angst"],
+    ["joie", "Freude"],
+    ["colère", "Wut"],
+    ["amour", "Liebe"],
+    ["haine", "Hass"],
+    ["espoir", "Hoffnung"],
+    ["courage", "Mut"],
+    ["honte", "Scham"],
+    ["ennui", "Langeweile"],
+    ["bonheur", "Glück"],
+    ["malheur", "Unglück"],
+    ["chance", "Glück"],
+    ["erreur", "Fehler"],
+    ["vérité", "Wahrheit"],
+    ["mensonge", "Lüge"],
+    ["secret", "Geheimnis"],
+    ["force", "Kraft"],
+    ["faiblesse", "Schwäche"],
+    ["douleur", "Schmerz"],
+    ["fièvre", "Fieber"],
+    ["rhume", "Erkältung"],
+    ["sang", "Blut"],
+    ["os", "Knochen"],
+    ["peau", "Haut"],
+    ["ongle", "Nagel"],
+    ["doigt", "Finger"],
+    ["genou", "Knie"],
+    ["épaule", "Schulter"],
+    ["ventre", "Bauch"],
+    ["estomac", "Magen"],
+    ["poitrine", "Brust"],
+    ["poumon", "Lunge"],
+    ["foie", "Leber"],
+    ["cerveau", "Gehirn"],
+    ["regard", "Blick"],
+    ["voix", "Stimme"],
+    ["mouvement", "Bewegung"],
+    ["geste", "Geste"],
+    ["saut", "Sprung"],
+    ["course", "Lauf"],
+    ["effort", "Anstrengung"],
+    ["repos", "Ruhe"],
+    ["sommeil", "Schlaf"],
+    ["réveil", "Wecker"],
+    ["dîner", "Abendessen"],
+    ["déjeuner", "Mittagessen"],
+    ["petit-déjeuner", "Frühstück"],
+    ["goûter", "Snack"],
+    ["entrée", "Vorspeise"],
+    ["plat", "Gericht"],
+    ["dessert", "Nachtisch"],
+    ["soupe", "Suppe"],
+    ["salade", "Salat"],
+    ["tomate", "Tomate"],
+    ["carotte", "Karotte"],
+    ["pomme de terre", "Kartoffel"],
+    ["oignon", "Zwiebel"],
+    ["ail", "Knoblauch"],
+    ["champignon", "Pilz"],
+    ["haricot", "Bohne"],
+    ["riz", "Reis"],
+    ["pâtes", "Nudeln"],
+    ["gâteau", "Kuchen"],
+    ["bonbon", "Bonbon"],
+    ["chocolat", "Schokolade"],
+    ["glace à la vanille", "Vanilleeis"],
+    ["biscuit", "Keks"],
+    ["miel", "Honig"],
+    ["confiture", "Marmelade"],
+    ["jus", "Saft"],
+    ["bière", "Bier"],
+    ["eau minérale", "Mineralwasser"],
+    ["poivre", "Pfeffer"],
+    ["moutarde", "Senf"],
+    ["huile", "Öl"],
+    ["vinaigre", "Essig"],
+    ["cuisson", "Kochen"],
+    ["recette", "Rezept"],
+    ["saveur", "Aroma"],
+    ["faim", "Hunger"],
+    ["soif", "Durst"],
+    ["poule", "Huhn"],
+    ["canard", "Ente"],
+    ["porc", "Schwein"],
+    ["bœuf", "Rind"],
+    ["mouton", "Schaf"],
+    ["agneau", "Lamm"],
+    ["lapin", "Kaninchen"],
+    ["saumon", "Lachs"],
+    ["thon", "Thunfisch"],
+    ["crevette", "Garnele"],
+    ["moule", "Muschel"],
+    ["escargot", "Schnecke"],
+    ["abeille", "Biene"],
+    ["papillon", "Schmetterling"],
+    ["fourmi", "Ameise"],
+    ["mouche", "Fliege"],
+    ["moustique", "Mücke"],
+    ["serpent", "Schlange"],
+    ["souris", "Maus"],
+    ["rat", "Ratte"],
+    ["ours", "Bär"],
+    ["loup", "Wolf"],
+    ["renard", "Fuchs"],
+    ["cerf", "Hirsch"],
+    ["vache", "Kuh"],
+    ["cochon", "Schwein"],
+    ["âne", "Esel"],
+    ["singe", "Affe"],
+    ["lion", "Löwe"],
+    ["tigre", "Tiger"],
+    ["éléphant", "Elefant"],
+    ["girafe", "Giraffe"],
+    ["requin", "Hai"],
+    ["baleine", "Wal"],
+    ["dauphin", "Delfin"],
+    ["tortue", "Schildkröte"],
+    ["grenouille", "Frosch"],
+    ["crapaud", "Kröte"],
+    ["lézard", "Eidechse"],
+    ["crocodile", "Krokodil"],
+    ["insecte", "Insekt"],
+    ["ver", "Wurm"],
+    ["coquillage", "Muschel"],
+    ["algue", "Alge"],
+    ["corail", "Koralle"],
+    ["étang", "Teich"],
+    ["ruisseau", "Bach"],
+    ["bassin", "Becken"],
+    ["aquarium", "Aquarium"],
+    ["eau douce", "Süßwasser"],
+    ["eau salée", "Salzwasser"],
+    ["bulle", "Blase"],
+    ["nageoire", "Flosse"],
+    ["écaille", "Schuppe"],
+    ["branchie", "Kieme"],
+    ["queue", "Schwanz"],
+    ["aile", "Flügel"],
+    ["plume", "Feder"],
+    ["patte", "Pfote"],
+    ["griffe", "Kralle"],
+    ["corne", "Horn"],
+    ["poil", "Haar"],
+    ["bec", "Schnabel"],
+    ["nid", "Nest"],
+    ["graine", "Samen"],
+    ["feuille", "Blatt"],
+    ["racine", "Wurzel"],
+    ["tige", "Stängel"],
+    ["branche", "Ast"],
+    ["tronc", "Stamm"],
+    ["écorce", "Rinde"],
+    ["bourgeon", "Knospe"],
+    ["pétale", "Blütenblatt"],
+    ["tulipe", "Tulpe"],
+    ["marguerite", "Gänseblümchen"],
+    ["cactus", "Kaktus"],
+    ["fougère", "Farn"],
+    ["mousse", "Moos"],
+    ["champ", "Feld"],
+    ["prairie", "Wiese"],
+    ["verger", "Obstgarten"],
+    ["vigne", "Weinrebe"],
+    ["blé", "Weizen"]
+  ];
+
+  const quizEl = document.getElementById('quiz');
+  const qDir = document.getElementById('qDir');
+  const qWord = document.getElementById('qWord');
+  const qForm = document.getElementById('qForm');
+  const qInput = document.getElementById('qInput');
+  const qCheck = document.getElementById('qCheck');
+  const qFb = document.getElementById('qFb');
+  const foodCountEl = document.getElementById('foodCount');
+  const practiceBtn = document.getElementById('practiceBtn');
+  const quizCloseBtn = document.getElementById('quizClose');
+  let quizOpen = false;
+  let quizTimer = null;
+  let quizCurrent = null;    // { answer, accepts } der aktuellen Frage
+
+  // Vergleich ohne Groß-/Kleinschreibung, Akzente, Apostrophe und Bindestriche
+  function normWord(t) {
+    return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/ß/g, 'ss').replace(/[’'`\-]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  // Akzeptierte Lösungen: ganze Angabe, jede Teil-Angabe (durch Komma oder Schrägstrich getrennt), ohne Klammerzusatz
+  function acceptsFor(answer) {
+    const noParen = answer.replace(/\(.*?\)/g, '');
+    const parts = [answer, noParen, ...noParen.split(/[,\/]/)].map(normWord).filter(Boolean);
+    return [...new Set(parts)];
+  }
+
+  const FOOD_MAX = 100;                 // höchstens 100 Sterne
+  const FOOD_DECAY_MS = 10 * 60 * 1000; // alle 10 Minuten verliert der Fisch einen Stern
+  let foodClock = Date.now();           // Zeitpunkt, ab dem der nächste Verlust zählt
+  let vocabQueue = null;                // Reihenfolge der Wörter (Indizes in VOCAB)
+
+  function updateFoodBar() {
+    foodCountEl.textContent = `* ${foodCredit}`;
+    foodCountEl.setAttribute('aria-label', `Futter: ${foodCredit} von ${FOOD_MAX}`);
+    foodCountEl.title = `${foodCredit} von ${FOOD_MAX}`;
+    practiceBtn.setAttribute('aria-expanded', quizOpen ? 'true' : 'false');
+  }
+
+  function addFood(n) {
+    if (foodCredit === 0) foodClock = Date.now();   // Verlust beginnt erst mit dem ersten Stern neu
+    foodCredit = Math.min(FOOD_MAX, foodCredit + n);
+    updateFoodBar();
+    scheduleSave();
+  }
+
+  function applyFoodDecay(now) {
+    while (foodCredit > 0 && now - foodClock >= FOOD_DECAY_MS) {
+      foodCredit -= 1;
+      foodClock += FOOD_DECAY_MS;
+    }
+    if (foodCredit === 0) foodClock = now;
+  }
+  setInterval(() => {
+    const before = foodCredit;
+    const beforeLife = life;
+    const wasDead = fishDead;
+    applyFoodDecay(Date.now());
+    applyLifeDecay(Date.now());
+    if (before !== foodCredit) updateFoodBar();
+    if (beforeLife !== life || wasDead !== fishDead) updateLifeBar();
+    if (before !== foodCredit || beforeLife !== life || wasDead !== fishDead) scheduleSave();
+  }, 15000);
+
+  function updateLifeBar() {
+    const lifeBar = document.getElementById('lifeBar');
+    const fill = document.getElementById('lifeFill');
+    const track = document.getElementById('lifeTrack');
+    const num = document.getElementById('lifeNum');
+    const restart = document.getElementById('restartBtn');
+    fill.style.width = `${Math.max(0, life)}%`;
+    fill.classList.toggle('low', life <= 25);
+    track.setAttribute('aria-valuenow', String(Math.max(0, life)));
+    num.textContent = String(Math.max(0, life));
+    lifeBar.classList.toggle('dead', fishDead);
+    restart.hidden = !fishDead;
+    if (fishDead) num.textContent = '0';
+  }
+
+  // Der Fisch verliert Leben mit der Zeit; bei 0 stirbt er
+  function applyLifeDecay(now) {
+    if (fishDead) { lifeClock = now; return; }
+    while (life > 0 && now - lifeClock >= LIFE_DECAY_MS) {
+      life -= 1;
+      lifeClock += LIFE_DECAY_MS;
+    }
+    if (life <= 0) killFish();
+  }
+
+  function gainLife(n) {
+    if (fishDead) return;
+    life = Math.min(LIFE_MAX, life + n);
+  }
+
+  function killFish() {
+    if (fishDead) return;
+    fishDead = true;
+    life = 0;
+    herd.forEach(f => { if (f.el) f.el.remove(); });
+    eggs.forEach(egg => { if (egg.el) egg.el.remove(); });
+    herd = [];
+    eggs = [];
+    eggLayer.replaceChildren();
+    selected = [];
+    updateLifeBar();
+    scheduleSave();
+    showMsg('Der Fisch ist gestorben. Du kannst neu starten.');
+  }
+
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    document.getElementById('resetBtn').click();
+  });
+
+  function shuffledIndices() {
+    const a = VOCAB.map((_, i) => i);
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function sanitizeQueue(q) {
+    const valid = Array.isArray(q) ? q.filter(i => Number.isInteger(i) && i >= 0 && i < VOCAB.length) : [];
+    if (!valid.length) return shuffledIndices();
+    const seen = new Set(valid);
+    return [...valid, ...shuffledIndices().filter(i => !seen.has(i))];
+  }
+  function nextVocabIndex() {
+    if (!Array.isArray(vocabQueue) || vocabQueue.length === 0) vocabQueue = shuffledIndices();
+    return vocabQueue.shift();
+  }
+  // Gewusst: Wort wandert ganz nach hinten
+  function markKnown(i) {
+    vocabQueue = vocabQueue.filter(x => x !== i);
+    vocabQueue.push(i);
+    scheduleSave();
+  }
+  // Nicht gewusst: Wort kommt bald zweimal wieder
+  function markUnknown(i) {
+    vocabQueue = vocabQueue.filter(x => x !== i);
+    vocabQueue.splice(Math.min(vocabQueue.length, ri(2, 6)), 0, i);
+    vocabQueue.splice(Math.min(vocabQueue.length, ri(15, 25)), 0, i);
+    scheduleSave();
+  }
+  updateFoodBar();
+
+  function closeQuiz() {
+    quizOpen = false;
+    quizCurrent = null;
+    clearTimeout(quizTimer);
+    quizEl.hidden = true;
+    updateFoodBar();
+  }
+
+  function nextQuestion() {
+    clearTimeout(quizTimer);
+    const idx = nextVocabIndex();
+    const [fr, de] = VOCAB[idx];
+    const toFrench = Math.random() < 0.5;          // zufällig: Deutsch → Französisch oder umgekehrt
+    const [question, answer] = toFrench ? [de, fr] : [fr, de];
+    quizCurrent = { idx, answer, accepts: acceptsFor(answer) };
+    qDir.textContent = toFrench ? 'Wie heißt das auf Französisch?' : 'Was bedeutet das auf Deutsch?';
+    qWord.textContent = question;
+    qFb.textContent = '';
+    qInput.value = '';
+    qInput.disabled = false;
+    qCheck.disabled = false;
+    qInput.focus({ preventScroll: true });
+  }
+
+  function openQuiz(note) {
+    if (!quizOpen) {
+      quizOpen = true;
+      quizEl.hidden = false;
+      nextQuestion();
+      updateFoodBar();
+    }
+    if (note) qFb.textContent = note;
+    qInput.focus({ preventScroll: true });
+  }
+
+  function checkAnswer() {
+    if (!quizOpen || !quizCurrent) return;
+    const given = normWord(qInput.value);
+    if (!given) { qFb.textContent = 'Bitte schreibe eine Antwort.'; return; }
+    if (quizCurrent.accepts.includes(given)) {
+      const full = foodCredit >= FOOD_MAX;
+      markKnown(quizCurrent.idx);
+      addFood(1);
+      qFb.textContent = full ? `Richtig! Der Vorrat ist voll (${FOOD_MAX}).` : 'Richtig! +1 Stern';
+      qInput.disabled = true;
+      qCheck.disabled = true;
+      quizCurrent = null;
+      quizTimer = setTimeout(() => { if (quizOpen) nextQuestion(); }, 900);
+    } else {
+      markUnknown(quizCurrent.idx);
+      qFb.textContent = `Nicht ganz. Richtig wäre: „${quizCurrent.answer.replace(/\(.*?\)/g, '').trim()}“`;
+      qInput.disabled = true;
+      qCheck.disabled = true;
+      quizCurrent = null;
+      quizTimer = setTimeout(() => { if (quizOpen) nextQuestion(); }, 2400);
+    }
+  }
+
+  qForm.addEventListener('submit', e => { e.preventDefault(); checkAnswer(); });
+  practiceBtn.addEventListener('click', () => {
+    if (quizOpen) closeQuiz(); else openQuiz();
+  });
+  quizCloseBtn.addEventListener('click', closeQuiz);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && quizOpen) closeQuiz();
+  });
+
   // Klick/Leertaste: Futter ins Wasser geben
   // Ein Klick streut 3 bis 5 Flocken, jede mit zufälligem Zeichen
   const FLAKES = ['*', '°', 'o'];
+  // Jedes Füttern kostet 1 Futter aus dem Vorrat. Ohne Vorrat gibt es die Vokabelfrage.
   function dropFood(x, y) {
-    const n = ri(3, 5);
+    if (quizOpen) return;
+    if (fishDead) { showMsg('Der Fisch lebt nicht mehr. Starte neu, um weiterzuspielen.'); return; }
+    if (foodCredit <= 0) {
+      openQuiz('Kein Futter mehr. Beantworte eine Frage, dann gibt es 1 Futter.');
+      return;
+    }
+    // Jede Flocke kostet einen Stern: es fallen 3 bis 5 Flocken, aber nie mehr, als da ist
+    const n = Math.min(ri(3, 5), foodCredit);
+    foodCredit -= n;
+    if (foodCredit === 0) foodClock = Date.now();
+    updateFoodBar();
+    scheduleSave();
+    dropFoodNow(x, y, n);
+  }
+
+  function dropFoodNow(x, y, count) {
+    const n = count ?? ri(3, 5);
     while (food.length + n > 30) {
       const old = food.shift();
       if (old.el) old.el.remove();
@@ -816,12 +2115,14 @@
   }
 
   // Flocke fressen: weißes Geräusch erscheint und steigt 3 Sekunden nach oben
-  const SOUNDS = ['*crump*', '*yums*', '*munch*'];
+  const SOUNDS = ['*crump*', '*yums*', '*munch*', '*gulp*'];
   let eatCount = 0, soundAt = ri(3, 5);
   function eatFlake(p, f) {
     p.eaten = true;
+    gainLife(LIFE_PER_FLAKE);
+    updateLifeBar();
+    scheduleSave();
     if (p.el) { p.el.remove(); p.el = null; }
-    f.hunger = Math.max(0, f.hunger - 12);
     eatCount++;
     if (eatCount >= soundAt) {            // nur bei jedem 3. bis 5. Pellet ein Geräusch
       bubbles.push({ x: p.x, y: p.y, age: 0, text: pick(SOUNDS), el: null });
@@ -845,16 +2146,14 @@
 
     for (const f of herd) {
       if (!f.inTank) continue;
-      const dm = dimsOf(f);
-      const mouthX = f.vx > 0 ? f.x + dm.w : f.x;
-      const mouthY = f.y + dm.h / 2;
-      // Fische, die dicht an Flocken vorbeischwimmen, verwirbeln sie leicht
-      for (const p of food) {
-        if (p.eaten) continue;
-        if (Math.abs(p.x - (f.x + dm.w / 2)) < dm.w / 2 + 1 && Math.abs(p.y - mouthY) < 1) {
-          p.push += f.vx * dt * 0.02;
-        }
+      // Nach dem Zappeln: erst 1 Sekunde ohne Richtungswechsel, dann wieder Flocken anvisieren
+      if (f.ignoreFood) {
+        if ((f.sinceFlip || 0) < 1) continue;
+        f.ignoreFood = false;
       }
+      const dm = dimsOf(f);
+      const mouthX = faceOf(f) > 0 ? f.x + dm.w : f.x;
+      const mouthY = f.y + dm.h / 2;
       // Nächste Flocke in Reichweite: der Fisch schwimmt hin
       let best = null, bd = Infinity;
       for (const p of food) {
@@ -867,9 +2166,18 @@
         eatFlake(best, f);
         continue;
       }
-      const dir = best.x >= mouthX ? 1 : -1;
-      f.vx = dir * Math.max(Math.abs(f.vx), speedOf(f.genes) * 1.5);
-      f.vy = clamp((best.y - mouthY) * 0.8, -2, 2);
+      // Beim Verfolgen sanft steuern: nahe an der Flocke langsamer, kein ständiges Richtungs-Umschalten
+      const dx = best.x - mouthX, dyc = best.y - mouthY;
+      const near = Math.abs(dx) < 3;
+      const dir = Math.abs(dx) > 1 ? Math.sign(dx) : faceOf(f);
+      // Kurzer Spurt zu Beginn der Verfolgung (150 bis 200 % des normalen Tempos), danach normales Tempo
+      if (!(f.chaseT > 0)) { f.boostT = rnd(0.6, 1.0); f.boostK = rnd(1.5, 2); }
+      if (f.boostT > 0) f.boostT -= dt;
+      const k = near ? 0.5 : (f.boostT > 0 ? f.boostK : 1);
+      f.vx = dir * speedOf(f.genes) * k;
+      const chaseVy = Math.abs(dyc) < 0.6 ? 0 : clamp(dyc * 0.6, -1, 1);
+      f.vy += (chaseVy - f.vy) * Math.min(1, dt * 2);
+      f.chaseT = 0.3;                      // kurz die normale Höhensteuerung aussetzen
       f.nextTurn = Math.max(f.nextTurn, 2);
     }
 
@@ -907,6 +2215,134 @@
         foodLayer.append(b.el);
       }
       b.el.style.transform = `translate(${(b.x * charW).toFixed(2)}px, ${(b.y * LINE).toFixed(2)}px)`;
+    }
+  }
+
+  // Fische knabbern ab und zu an Seetang oder stoßen Sand auf
+  let bits = [];          // kleine Teilchen nach einem Knabberer
+  const BITE_CH = { plant: ['.', ','], sand: ['.', ':', ','] };
+
+  function pickGrazeTarget() {
+    if (!plants.length) return null;          // Sand gibt es nicht mehr: nur noch Pflanzen werden abgeknabbert
+    const p = pick(plants);
+    const k = ri(0, Math.max(0, p.h - 1));
+    return { kind: 'plant', x: p.x, y: rows - 1 - k };
+  }
+
+  function updateGrazing(dt) {
+    for (const f of herd) {
+      if (!f.inTank) continue;
+      const dm = dimsOf(f);
+      const maxY = Math.max(0, rows - 2 - dm.h);
+      if (!f.graze) {
+        f.grazeCD = (f.grazeCD === undefined ? rnd(8, 20) : f.grazeCD) - dt;
+        if (f.grazeCD > 0 || f.restT > 0) continue;
+        const tg = pickGrazeTarget();
+        if (!tg) continue;
+        f.graze = { ...tg, fy: clamp(tg.y - dm.h / 2, 0, maxY), phase: 'go', timer: 8, tick: 0 };
+        continue;
+      }
+      const g = f.graze;
+      const mouthX = faceOf(f) > 0 ? f.x + dm.w : f.x;
+      const mouthY = f.y + dm.h / 2;
+      g.timer -= dt;
+      if (g.phase === 'go') {
+        if (Math.abs(mouthX - g.x) < 1.5 && Math.abs(mouthY - g.y) < 2.5) {
+          g.phase = 'bite';
+          g.face = faceOf(f);       // Blickrichtung beim Knabbern beibehalten
+          g.timer = rnd(1.0, 1.8);
+          g.tick = 0;
+        } else {
+          const dir = g.x >= mouthX ? 1 : -1;
+          f.vx = dir * Math.max(Math.abs(f.vx), speedOf(f.genes) * 1.2);
+          f.nextTurn = Math.max(f.nextTurn, 2);
+        }
+      } else {
+        // beim Knabbern nur langsam in Blickrichtung weiterschwimmen, nie rückwärts
+        f.vx = g.face * Math.max(0.2, speedOf(f.genes) * 0.3);
+        f.nextTurn = Math.max(f.nextTurn, 2);
+        g.tick -= dt;
+        if (g.tick <= 0) {
+          g.tick = rnd(0.25, 0.45);
+          bits.push({
+            x: g.x + rnd(-0.6, 0.6), y: g.y, age: 0,
+            ch: pick(BITE_CH[g.kind]),
+            cls: g.kind === 'plant' ? C_SEA1 : C_SAND,
+            el: null
+          });
+        }
+      }
+      if (g.timer <= 0) {
+        f.graze = null;
+        f.grazeCD = rnd(12, 30);
+      }
+    }
+  }
+
+  function updateBits(dt) {
+    for (const b of bits) {
+      b.age += dt;
+      b.y -= dt * 0.4;
+    }
+    bits = bits.filter(b => {
+      if (b.age < 1.6) return true;
+      if (b.el) b.el.remove();
+      return false;
+    });
+  }
+
+  function renderBits() {
+    for (const b of bits) {
+      if (!b.el) {
+        b.el = el('pre', { class: 'fx c' + b.cls }, b.ch);
+        foodLayer.append(b.el);
+      }
+      b.el.style.opacity = String(Math.max(0, 1 - b.age / 1.6)).slice(0, 5);
+      b.el.style.transform = `translate(${(b.x * charW).toFixed(2)}px, ${(b.y * LINE).toFixed(2)}px)`;
+    }
+  }
+
+  // Sichtbarer Fischkörper: jedes Zeichen bewegt sich leicht, zum Schwanz hin stärker (biegsam)
+  function buildFishParts(f, dir) {
+    const s = spriteOf(f);
+    const text = dir > 0 ? s.right[0] : s.left[0];
+    const n = text.length;
+    const head = dir > 0 ? n - 1 : 0;
+    f.el.replaceChildren();
+    f.parts = [...text].map((c, i) => {
+      const node = document.createElement('span');
+      node.textContent = c;
+      f.el.append(node);
+      return { node, d: n > 1 ? Math.abs(i - head) / (n - 1) : 0 };
+    });
+    f.dir = dir;
+  }
+
+  // Die Fische schwimmen dem Mauszeiger (bzw. dem letzten Berührungspunkt) hinterher
+  let mouse = null;       // {x, y, t} in Zellen-Koordinaten
+  const UI_SEL = '#panel, #shopPanel, #nav, #natureInfo, #habitats';
+  function setMouse(e) {
+    if (e.target && e.target.closest && e.target.closest(UI_SEL)) { mouse = null; return; }
+    mouse = { x: e.clientX / charW, y: e.clientY / LINE, t: performance.now() };
+  }
+  document.addEventListener('pointermove', setMouse);
+  document.addEventListener('pointerdown', setMouse);
+
+  function updateMouse(dt) {
+    if (!mouse || performance.now() - mouse.t > 4000) return;   // nach 4 Sekunden ohne Bewegung nicht mehr folgen
+    for (const f of herd) {
+      if (!f.inTank || f.graze || f.ignoreFood) continue;
+      const dm = dimsOf(f);
+      const cx = f.x + dm.w / 2, cy = f.y + dm.h / 2;
+      const dx = mouse.x - cx, dy = mouse.y - cy;
+      if (Math.hypot(dx, dy * 2) > 22) continue;       // zu weit weg
+      const mouthX = faceOf(f) > 0 ? f.x + dm.w : f.x;
+      const dirX = Math.abs(mouse.x - mouthX) > 1 ? Math.sign(mouse.x - mouthX) : faceOf(f);
+      f.vx = dirX * speedOf(f.genes) * 0.8;
+      const cvy = Math.abs(dy) < 0.6 ? 0 : clamp(dy * 0.6, -1, 1);
+      f.vy += (cvy - f.vy) * Math.min(1, dt * 2);
+      f.chaseT = 0.3;                                  // normale Höhensteuerung kurz aussetzen
+      f.nextTurn = Math.max(f.nextTurn, 2);
     }
   }
 
@@ -1024,7 +2460,6 @@
           `Generation ${f.gen} · ${isLong(g) ? 'lang' : 'kurz'} · ${sizeLabel(f.sc)} (${f.sc.toFixed(2)}) · Tempo ${speedOf(g).toFixed(1)}`),
         el('div', { class: 'meta' }, `Verhalten: ${describe(f)}`),
         el('div', { class: 'meta' }, `Herkunft: ${f.origin}`),
-        el('div', { class: 'meta' }, `Hunger ${Math.round(f.hunger)} % · Gesundheit ${Math.round(f.health)} %`),
         el('div', { class: 'meta' },
           `Erbanlagen: Gestalt ${g.body.join('')} · Farbe ${g.color.join('/')} · Tiefe ${g.depth.join('')} · Schwarm ${g.school.join('')} · Größe ${g.size.map(v => v.toFixed(1)).join('/')}`)
       );
@@ -1226,6 +2661,8 @@
   }
 
   // Ein Fisch in einer Welt W (Becken oder Lebensraum); W = {cols, rows, fish}
+  const faceOf = f => (f.facing === undefined ? (f.vx > 0 ? 1 : -1) : f.facing);
+
   function updateFish(f, dt, W) {
     const dm = dimsOf(f);
     if (f.spook > 0) f.spook -= dt;
@@ -1237,9 +2674,28 @@
     const maxX = Math.max(0, W.cols - dm.w);
 
     // Tiefe: sanft zur Zieltiefe federn
-    const ty = targetY(f, W.rows);
-    f.vy += ((ty - f.y) * 1.5 - f.vy * 1.2) * dt + rnd(-1, 1) * dt * 0.3;
-    f.vy = clamp(f.vy, -1.5, 1.5);
+    // Diagonal schwimmen: zwischendurch schräg nach oben oder unten, danach wieder zurück
+    f.diagT = (f.diagT === undefined ? rnd(3, 8) : f.diagT) - dt;
+    if (f.diagT <= 0) {
+      if (f.diagOff) { f.diagOff = 0; f.steep = false; f.diagT = rnd(4, 9); }
+      else {
+        // mal flach-schräg, mal steil (fast senkrecht)
+        f.steep = Math.random() < 0.5;
+        f.diagOff = pick([-1, 1]) * (f.steep ? rnd(5, 9) : rnd(2, 5));
+        f.diagT = rnd(2, 3.5);
+      }
+    }
+    const ty = f.graze ? f.graze.fy
+      : clamp(targetY(f, W.rows) + (f.diagOff || 0), 0, Math.max(0, W.rows - 2 - dm.h));
+    // Höhe ruhig und ohne Pendeln ändern: langsam auf die Zieltiefe zu gleiten
+    if (f.chaseT > 0) {
+      f.chaseT -= dt;
+    } else {
+      const lim = f.steep ? 4.0 : 2.0; // senkrechtes Auf und Ab doppelt so schnell
+      const wantVy = clamp((ty - f.y) * 0.8, -lim, lim);
+      f.vy += (wantVy - f.vy) * Math.min(1, dt * 2);
+    }
+    f.vy = clamp(f.vy, -5, 5);
 
     // Verhalten: Schwarm oder Einzelgänger
     if (isSchool(f.genes)) {
@@ -1254,7 +2710,7 @@
         f.vx += (avgVx - f.vx) * 3.0 * dt;      // gleiche Richtung wie der Schwarm
         f.vy += (avgVy - f.vy) * 3.0 * dt;      // gleiche Höhe wie der Schwarm
         f.vx += (cx - f.x) * coh * dt;           // zusammenbleiben (waagerecht)
-        f.vy += (cy - f.y) * coh * dt;           // zusammenbleiben (senkrecht)
+        f.vy += (cy - f.y) * coh * dt * 0.3;     // zusammenbleiben (senkrecht, sanft)
         for (const o of tooClose) {              // nicht übereinander schwimmen
           f.vx += Math.sign(f.x - o.x || 1) * 2 * dt;
           f.vy += Math.sign(f.y - o.y || 1) * 1 * dt;
@@ -1280,9 +2736,22 @@
       f.nextTurn = rnd(3, 7);
     }
 
-    // Geschwindigkeit in sinnvollen Grenzen halten
-    const dirX = f.vx < 0 ? -1 : 1;
-    f.vx = dirX * clamp(Math.abs(f.vx), 0.5 * sp, 2 * sp);
+    // Auf der Stelle auf und ab (steile Phase), außer beim Fressen oder Knabbern
+    f.hover = !!f.steep && !f.graze && !(f.chaseT > 0);
+    // Blickrichtung: beim Wenden erst abbremsen, dann umdrehen (die Figur dreht sich dann um)
+    const want = f.vx < 0 ? -1 : 1;
+    if (f.facing === undefined) { f.facing = want; f.mag = clamp(Math.abs(f.vx), 0.5 * sp, 2 * sp); }
+    const minMag = 0.5 * sp;   // immer etwas vorwärts
+    if (f.hover) {
+      // Schwimmblase: auf der Stelle auf- und absinken, dafür waagerecht anhalten
+      f.mag = Math.max(0, f.mag - dt * 4 * sp);
+    } else if (want === f.facing) {
+      f.mag = clamp(Math.abs(f.vx), minMag, 2 * sp);
+    } else {
+      f.mag = Math.max(0, f.mag - dt * 6 * sp);
+      if (f.mag < 0.05) { f.facing = want; f.mag = minMag; }
+    }
+    f.vx = f.facing * f.mag;
 
     f.x += f.vx * dt;
     f.y += f.vy * dt;
@@ -1291,14 +2760,37 @@
     if (f.y > maxY) { f.y = maxY; f.vy = -Math.abs(f.vy); }
     if (f.x < 0) { f.x = 0; f.vx = Math.abs(f.vx); }
     if (f.x > maxX) { f.x = maxX; f.vx = -Math.abs(f.vx); }
+
+    // Zappeln erkennen: häufiges Auf-und-ab-Wechseln heißt, der Fisch verliert das Interesse am Ziel
+    const vsNow = Math.abs(f.vy) > 0.15 ? Math.sign(f.vy) : 0;
+    f.sinceFlip = (f.sinceFlip || 0) + dt;      // Zeit seit dem letzten Richtungswechsel
+    if (vsNow && f.lastVs && vsNow !== f.lastVs) { f.wobble = (f.wobble || 0) + 1; f.sinceFlip = 0; }
+    if (vsNow) f.lastVs = vsNow;
+    const faceNow = faceOf(f);                      // links/rechts-Wechsel zählen genauso
+    if (f.lastFace !== undefined && faceNow !== f.lastFace) { f.wobble = (f.wobble || 0) + 1; f.sinceFlip = 0; }  // auch Wenden beim Verfolgen zählt
+    f.lastFace = faceNow;
+    f.wobble = Math.max(0, (f.wobble || 0) - dt * 0.6);
+    if (f.wobble > 2.5) loseInterest(f);   // ab dem 3. Wechsel gibt der Fisch auf
+  }
+
+  // Der Fisch gibt sein Ziel auf und schwimmt eine Weile ruhig weiter
+  function loseInterest(f) {
+    f.graze = null;
+    f.grazeCD = rnd(10, 20);
+    f.ignoreFood = true;               // so lange ignorieren, bis er ruhig ist
+    f.chaseT = 0;
+    f.wobble = 0;
   }
 
   function update(dt) {
     t += dt;
     const W = { cols, rows, fish: herd };
+    updateGrazing(dt);
+    // Fische folgen der Maus nicht mehr (updateMouse bleibt im Code, wird aber nicht aufgerufen)
+    // updateMouse(dt);
     for (const f of herd) if (f.inTank) updateFish(f, dt, W);
     updateFood(dt);
-    careTick(dt);
+    updateBits(dt);
   }
 
   function updatePond(dt, now) {
@@ -1322,15 +2814,25 @@
           f.dir = 0;
           layer.append(f.el);
         }
-        const dir = f.vx > 0 ? 1 : -1;
-        if (f.dir !== dir) {
-          const s = spriteOf(f);
-          f.el.textContent = (dir > 0 ? s.right : s.left).join('\n');
-          f.dir = dir;
-        }
+        const dir = faceOf(f);
+        if (f.dir !== dir) buildFishParts(f, dir);
         f.el.style.display = 'block';
-        f.el.style.opacity = f.health < 40 ? '0.5' : '1';
-        f.el.style.transform = `translate(${(f.x * charW).toFixed(2)}px, ${(f.y * LINE).toFixed(2)}px)`;
+        // Körper biegt sich sanft und mit leichter Verzögerung (Feder ohne Pendeln): beim Auf- und Absteigen stärker
+        const bendTarget = clamp(f.vy * 0.6, -1, 1);
+        f.bendV = (f.bendV || 0) + (-((f.bend || 0) - bendTarget) * 30 - (f.bendV || 0) * 9.5) * frameDt;
+        f.bend = (f.bend || 0) + f.bendV * frameDt;
+        for (const p of f.parts) {
+          // Wellenbewegung durch den Körper: läuft vom Kopf zum Schwanz, schneller bei höherem Tempo
+          const wave = Math.sin(t * (5 + Math.abs(f.vx) * 0.5) + f.phase - p.d * 3.2) * 2.5 * f.sc * p.d;
+          const off = f.bend * p.d * 7 * f.sc + wave;      // Kopf bleibt ruhig, der Schwanz folgt
+          p.node.style.transform = `translateY(${off.toFixed(2)}px)`;
+        }
+        // Neigung: der Körper zeigt in die Richtung, in die der Fisch schwimmt (sanft, begrenzt)
+        const face = faceOf(f);
+        // Der Körper bleibt waagerecht und neigt sich nur leicht (max. ca. 30 Grad) beim Auf- und Absinken
+        const target = f.hover ? 0 : clamp(Math.atan2(face * f.vy * LINE, Math.abs(f.vx) * charW + 1e-6), -0.149, 0.149);   // max. 15 % Steigung (ca. 8,5 Grad)
+        f.angle = (f.angle || 0) + (target - (f.angle || 0)) * 0.12;
+        f.el.style.transform = `translate(${(f.x * charW).toFixed(2)}px, ${(f.y * LINE).toFixed(2)}px) rotate(${(f.angle * 180 / Math.PI).toFixed(2)}deg)`;
       } else if (f.el) {
         f.el.style.display = 'none';
       }
@@ -1412,7 +2914,7 @@
   breedBtn.addEventListener('click', breedPair);
 
   document.addEventListener('pointerdown', e => {
-    if (e.target.closest('#panel, #shopPanel, #nav, #natureInfo, #habitats')) return;
+    if (e.target.closest('#quiz, #foodBar, #panel, #shopPanel, #nav, #natureInfo, #habitats')) return;
     if (natureOpen) {
       if (!pond) return;
       const f = pondHit(e);
@@ -1449,6 +2951,7 @@
   function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
+    frameDt = dt * SPEED;
     if (natureOpen) {
       updatePond(dt * SPEED, now);
       t += dt * SPEED;
@@ -1461,71 +2964,10 @@
       renderPlants();
       renderFishList(herd, fishLayer);
       renderFood();
+      renderBits();
     }
     requestAnimationFrame(frame);
   }
-
-  // ---------- Pflege ----------
-  const careStatusEl = document.getElementById('careStatus');
-  const careInfoEl = document.getElementById('careInfo');
-  let lastCare = '';
-
-  function careSummary() {
-    const alive = herd.filter(f => f.inTank);
-    return {
-      alive: alive.length,
-      hungry: alive.filter(f => f.hunger >= 60).length,
-      sick: alive.filter(f => f.health < 40).length
-    };
-  }
-
-  function updateCareStatus() {
-    const c = careSummary();
-    const w = Math.round(water);
-    const txt = `Wasser ${w} % · ${c.hungry} hungrig · ${c.sick} krank`;
-    if (txt === lastCare) return;
-    lastCare = txt;
-    careStatusEl.textContent = txt;
-    careInfoEl.textContent = `Wasserqualität: ${w} %. Hungrige Fische: ${c.hungry}. Kranke Fische: ${c.sick}.`;
-  }
-
-  // Zeit läuft: Wasser wird trüber, Fische werden hungrig; ohne Pflege werden sie krank
-  function careTick(dt) {
-    const alive = herd.filter(f => f.inTank);
-    water = Math.max(0, water - dt * (1 + 0.2 * alive.length) / 60);
-    for (const f of alive) {
-      f.hunger = Math.min(100, f.hunger + dt / 40);
-      const sick = water < 30 || f.hunger >= 90;
-      if (sick) f.health = Math.max(0, f.health - dt / 50);
-      else if (f.hunger < 40 && water > 60) f.health = Math.min(100, f.health + dt / 100);
-    }
-    const dead = herd.filter(f => f.inTank && f.health <= 0);
-    if (dead.length) {
-      for (const f of dead) if (f.el) f.el.remove();
-      herd = herd.filter(f => !dead.includes(f));
-      selected = selected.filter(f => !dead.includes(f));
-      showMsg(dead.map(f => `${f.name} ist gestorben.`).join(' '));
-      renderList();
-    }
-    updateCareStatus();
-  }
-
-  // Nach dem Laden: Zeit seit dem letzten Speichern anrechnen (Wasser und Hunger, ohne Tod)
-  function catchUp(savedAt) {
-    const ms = Date.parse(savedAt);
-    if (!ms) return;
-    const sec = Math.min(12 * 3600, Math.max(0, (Date.now() - ms) / 1000));
-    const alive = herd.filter(f => f.inTank).length;
-    water = Math.max(0, water - sec * (1 + 0.2 * alive) / 60);
-    for (const f of herd) if (f.inTank) f.hunger = Math.min(100, f.hunger + sec / 40);
-    updateCareStatus();
-  }
-
-  document.getElementById('waterBtn').addEventListener('click', () => {
-    water = 100;
-    updateCareStatus();
-    showMsg('Frisches Wasser ist eingefüllt.');
-  });
 
   // ---------- Speichern ----------
   const saveInfo = document.getElementById('saveInfo');
@@ -1533,7 +2975,7 @@
   const GENE_KEYS = ['body', 'color', 'speed', 'depth', 'school', 'size'];
 
   function serializeFish(f) {
-    return { id: f.id, name: f.name, genes: f.genes, gen: f.gen, origin: f.origin, inTank: f.inTank, hunger: f.hunger, health: f.health };
+    return { id: f.id, name: f.name, genes: f.genes, gen: f.gen, origin: f.origin, inTank: f.inTank };
   }
 
   function snapshot() {
@@ -1544,8 +2986,13 @@
       savedAt: new Date().toISOString(),
       nextId,
       catches: { ...catches },
-      water: Math.round(water * 10) / 10,
       coins,
+      foodCredit,
+      foodClock,
+      life,
+      lifeClock,
+      fishDead,
+      vocabQueue,
       fish: herd.map(serializeFish),
       shopStock: shopStock.map(serializeFish),
       eggs: eggs.map(egg => ({ fish: serializeFish(egg.fish), x: egg.x, y: egg.y, hatchAt: egg.hatchAt }))
@@ -1566,21 +3013,29 @@
     selected = [];
     Object.keys(catches).forEach(k => delete catches[k]);
     Object.assign(catches, state.catches || {});
-    water = typeof state.water === 'number' ? state.water : 100;
     coins = Number.isFinite(state.coins) && state.coins >= 0 ? Math.floor(state.coins) : 30;
+    foodCredit = Number.isFinite(state.foodCredit) && state.foodCredit >= 0 ? Math.floor(state.foodCredit) : 0;
+    foodClock = Number.isFinite(state.foodClock) ? state.foodClock : Date.now();
+    life = Number.isFinite(state.life) ? Math.max(0, Math.min(LIFE_MAX, Math.floor(state.life))) : LIFE_MAX;
+    lifeClock = Number.isFinite(state.lifeClock) ? state.lifeClock : Date.now();
+    fishDead = state.fishDead === true;
+    applyFoodDecay(Date.now());
+    applyLifeDecay(Date.now());
+    updateLifeBar();
+    vocabQueue = sanitizeQueue(state.vocabQueue);
+    updateFoodBar();
     nextId = Math.max(nextId, Number(state.nextId) || 1);
     let maxId = 0;
 
     function restoreFish(d, fallbackOrigin) {
       if (!d || !validGenes(d.genes)) return null;
       const genes = JSON.parse(JSON.stringify(d.genes));
+      genes.body = ['l', 'l'];           // alte Speicherstände: ebenfalls nur lang
       if (!genes.shy) genes.shy = [rnd(0, 1), rnd(0, 1)];
       if (!genes.rest) genes.rest = [rnd(0, 1), rnd(0, 1)];
       const f = makeFish(genes, Number(d.gen) || 0, typeof d.origin === 'string' ? d.origin : fallbackOrigin);
       f.id = Number(d.id) > 0 ? Number(d.id) : f.id;
       f.name = typeof d.name === 'string' ? d.name : 'Fisch ' + f.id;
-      f.hunger = typeof d.hunger === 'number' ? d.hunger : 30;
-      f.health = typeof d.health === 'number' ? d.health : 100;
       maxId = Math.max(maxId, f.id);
       return f;
     }
@@ -1618,7 +3073,15 @@
 
   function startFresh() {
     applyState({ catches: {}, fish: [] });
-    for (let i = 0; i < 2; i++) {
+    // Teststart: 80 Leben und 10 Futter
+    life = 80;
+    lifeClock = Date.now();
+    fishDead = false;
+    foodCredit = 10;
+    foodClock = Date.now();
+    updateFoodBar();
+    updateLifeBar();
+    for (let i = 0; i < 1; i++) {
       const f = makeFish(founderGenes(), 0, 'Startbestand');
       herd.push(f);
       putInTank(f);
@@ -1656,7 +3119,6 @@
       const data = JSON.parse(raw);
       if (!data || !Array.isArray(data.fish)) return false;
       applyState(data);
-      catchUp(data.savedAt);
       showMsg('Dein gespeichertes Aquarium ist geladen.');
       return true;
     } catch (e) {
@@ -1700,7 +3162,7 @@
     try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignorieren */ }
     startFresh();
     saveNow(false);
-    showMsg('Neuer Start. Zwei Fische schwimmen im Becken.');
+    showMsg('Ein Fisch schwimmt im Becken.');
   });
   window.addEventListener('pagehide', () => saveNow(false));
 
