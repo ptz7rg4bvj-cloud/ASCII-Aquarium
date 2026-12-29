@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#041a2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aquarium">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACEElEQVR42u3XsVEDQRBEUdR1WESACheLwIiJ/MgCBw9LmHezM/t+ABQ7etWC23H/eJIeFScQHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhOCQ4BIfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOLQVjp+vNxe8oKo7p+nvTUaPrxU+zmNRe9t0120wGvxByseYwTjlvxU+ht0wg99mMNbCwceko2WfpxqMJXDwMeNK2fblBqMSBx/dzxKHMBhlOPjoe4e4i8EoxrGzj74PjzMZjCVwbOVjwEvjagZjIRyzfUx62tHoiM+f3/6O2QLHw0+68OdYjlW+Vlb7RD1tFRyDZfw9cMYbQ4aXLoFjHxkzJiRkeHgxjm1ltJ6QkGFCynCQ0XdCQoYJKcBBRvcJCRkm5FIcZMyYkJBhQi7CQcakCQkZJuR0HGTMm5CQYUJOxEHG1AkJGSbkv27H/cMHoCv+lRUcgkNwSHAIDsEhOFTW8fL67gqyHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3AIDsEhOCQ4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhODSrX4Sxm6inVWCkAAAAAElFTkSuQmCC">
+<title>ASCII-Aquarium mit Natur und Zucht</title>
+<style>
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #041a2b;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  #tank, #pondBg, .fx {
+    margin: 0;
+    font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 16px;
+    line-height: 18px;
+    white-space: pre;
+  }
+  #tank {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #7fb8d8;
+    user-select: none;
+    cursor: crosshair;
+  }
+  #fishLayer, #pondLayer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #fishLayer { position: fixed; }
+  .fx {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+  }
+  #hint {
+    position: fixed;
+    left: 12px;
+    bottom: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #cfe8f7;
+    background: rgba(4, 26, 43, 0.75);
+    padding: 6px 10px;
+    border-radius: 6px;
+    pointer-events: none;
+    transition: opacity 1.5s ease;
+  }
+  #hint.hide { opacity: 0; }
+
+  button, select {
+    font: inherit;
+    font-size: 13px;
+    background: #0f3350;
+    color: #e6f4ff;
+    border: 1px solid #2a6a90;
+    border-radius: 6px;
+    padding: 5px 9px;
+    cursor: pointer;
+  }
+  button:hover { background: #15456b; }
+  button[aria-pressed="true"] { background: #2a6a90; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:focus-visible, select:focus-visible {
+    outline: 2px solid #ffe066;
+    outline-offset: 2px;
+  }
+
+  #nav {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  #panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 92vw);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 16px;
+    background: rgba(4, 26, 43, 0.95);
+    border-left: 1px solid #1d4a66;
+    color: #cfe8f7;
+    font-size: 14px;
+    line-height: 1.45;
+    z-index: 3;
+  }
+  #panel h1 { font-size: 18px; margin: 0 0 4px; }
+  #panel h2 { font-size: 15px; margin: 18px 0 6px; }
+  #panel p { margin: 4px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+  #list { list-style: none; padding: 0; margin: 10px 0 0; }
+  .fish {
+    display: grid;
+    grid-template-columns: 14px 1fr;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #1d4a66;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .swatch { width: 14px; height: 14px; border-radius: 50%; margin-top: 3px; }
+  .meta { font-size: 12px; opacity: 0.8; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #msg { min-height: 1.4em; color: #ffe066; }
+
+  #nature {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    background: #041a2b;
+    color: #cfe8f7;
+    overflow: hidden;
+  }
+  #habitats {
+    position: absolute;
+    top: 60px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #natureWater {
+    position: absolute;
+    top: 110px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  #pondBg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #3f7594;
+    pointer-events: none;
+    user-select: none;
+  }
+  #natureInfo {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 1;
+    width: min(380px, 92vw);
+    max-height: 40vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    background: rgba(4, 26, 43, 0.92);
+    border: 1px solid #1d4a66;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  #natureInfo h1 { font-size: 16px; margin: 0 0 4px; }
+  #natureInfo p { margin: 4px 0; }
+
+  /* Touch-Bedienung und iPhone */
+  html, body, #tank, #pondBg, .fx {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  #tank, #pondBg {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  button, select { touch-action: manipulation; }
+  #nav { left: calc(12px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); }
+  #hint { left: calc(12px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); }
+  #panel { padding-right: calc(16px + env(safe-area-inset-right)); }
+  #natureInfo {
+    left: calc(12px + env(safe-area-inset-left));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  @media (max-width: 799px) {
+    #panel {
+      width: 100vw;
+      max-width: 100vw;
+      border-left: none;
+      padding-top: 64px;
+      padding-top: calc(64px + env(safe-area-inset-top));
+      height: 100%;
+      height: 100dvh;
+    }
+    button, select {
+      min-height: 44px;
+      font-size: 16px;
+    }
+    #habitats {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+    #habitats button { white-space: nowrap; flex: 0 0 auto; }
+    #natureWater { top: 120px; }
+    #natureInfo {
+      max-height: 34vh;
+      width: auto;
+      right: calc(12px + env(safe-area-inset-right));
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+  }
+</style>
+</head>
+<body>
+<pre id="tank" role="img" aria-label="ASCII-Aquarium mit schwimmenden Fischen"></pre>
+<div id="fishLayer" aria-hidden="true"></div>
+<div id="hint">Klicken oder Leertaste: Futter ins Wasser geben · Natur zum Angeln</div>
+
+<nav id="nav" aria-label="Ansichten">
+  <button id="viewAqua" type="button" aria-pressed="true">Aquarium</button>
+  <button id="viewNature" type="button" aria-pressed="false">Natur</button>
+  <button id="toggle" type="button" aria-expanded="false" aria-controls="panel">Fischliste</button>
+</nav>
+
+<aside id="panel" aria-label="Fischliste und Zucht">
+  <h1>Fischbestand</h1>
+  <p id="count"></p>
+  <div class="row">
+    <button id="newFish" type="button">Neuen Fisch anlegen</button>
+  </div>
+
+  <h2>Zucht</h2>
+  <p>Wähle bei zwei Fischen „Als Elternteil“, dann kannst du Jungfische brüten. Jungfische landen zunächst in der Liste.</p>
+  <p id="pair"></p>
+  <div class="row">
+    <label for="litter">Anzahl Jungfische</label>
+    <select id="litter">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3" selected>3</option>
+      <option value="4">4</option>
+    </select>
+    <button id="breed" type="button" disabled>Brüten</button>
+  </div>
+
+  <h2>Speichern</h2>
+  <p id="saveInfo">Das Aquarium wird im Browser automatisch gespeichert.</p>
+  <div class="row">
+    <button id="saveNow" type="button">Jetzt speichern</button>
+    <button id="exportBtn" type="button">Als Datei sichern</button>
+    <button id="importBtn" type="button">Datei laden</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <button id="resetBtn" type="button">Neu beginnen</button>
+  </div>
+
+  <p id="msg" role="status" aria-live="polite"></p>
+
+  <ul id="list"></ul>
+</aside>
+
+<section id="nature" aria-label="Natur und Angeln" hidden>
+  <div id="habitats" role="group" aria-label="Lebensräume"></div>
+  <div id="natureWater">
+    <pre id="pondBg" aria-hidden="true"></pre>
+    <div id="pondLayer" aria-hidden="true"></div>
+  </div>
+  <div id="natureInfo">
+    <h1>Natur</h1>
+    <p>Klicke auf einen Fisch, um ihn zu angeln. Er bleibt nicht immer – manche Fische entwischen dir.</p>
+    <p id="habitatInfo"></p>
+    <p id="catchMsg" role="status" aria-live="polite"></p>
+    <p id="catchStats"></p>
+  </div>
+</section>
+
+<script>
+(() => {
+  const tank = document.getElementById('tank');
+  const fishLayer = document.getElementById('fishLayer');
+  const hint = document.getElementById('hint');
+  const toggle = document.getElementById('toggle');
+  const viewAqua = document.getElementById('viewAqua');
+  const viewNature = document.getElementById('viewNature');
+  const panel = document.getElementById('panel');
+  const natureSec = document.getElementById('nature');
+  const natureWater = document.getElementById('natureWater');
+  const pondBg = document.getElementById('pondBg');
+  const pondLayer = document.getElementById('pondLayer');
+  const listEl = document.getElementById('list');
+  const countEl = document.getElementById('count');
+  const pairEl = document.getElementById('pair');
+  const breedBtn = document.getElementById('breed');
+  const litterSel = document.getElementById('litter');
+  const newBtn = document.getElementById('newFish');
+  const msgEl = document.getElementById('msg');
+  const habitatsEl = document.getElementById('habitats');
+  const habitatInfo = document.getElementById('habitatInfo');
+  const catchMsg = document.getElementById('catchMsg');
+  const catchStats = document.getElementById('catchStats');
+  setTimeout(() => hint.classList.add('hide'), 6000);
+
+  const LINE = 18;               // Zeilenhöhe in px
+  const MAX_IN_TANK = 40;
+  const MAX_HERD = 150;
+  const RESPAWN_MS = 2500;       // nach einem Fang schwimmt nach dieser Zeit ein neuer Fisch im Lebensraum
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPEED = reducedMotion ? 0.4 : 1;
+
+  // Farbpalette; Index = CSS-Klasse c<Index>
+  // 1-7: Fischfarben, 8/9: Seetang, 10: Schwebeteilchen, 11: Futter
+  const PAL = [
+    '', '#ffb347', '#ff6b6b', '#6bd3ff', '#c39bff', '#ffe066', '#7bed9f', '#f5f5f5',
+    '#2ecc71', '#1e9e5a', '#2b5d7a', '#ffd166'
+  ];
+  const C_SEA1 = 8, C_SEA2 = 9, C_DUST = 10, C_FOOD = 11;
+  const style = document.createElement('style');
+  style.textContent = PAL.map((c, i) => i ? `.c${i}{color:${c}}` : '').join('');
+  document.head.appendChild(style);
+
+  // Körperformen (Phänotyp), nach rechts schwimmend
+  const RAW = {
+    short: ['><>'],
+    long: ['><(((o>']
+  };
+
+  // Spiegelung für Linksschwimmer
+  const MIR = {
+    '<': '>', '>': '<', '(': ')', ')': '(', '/': '\\', '\\': '/',
+    '[': ']', ']': '[', '{': '}', '}': '{', 'd': 'b', 'b': 'd', 'p': 'q', 'q': 'p'
+  };
+
+  function padLines(lines) {
+    const w = Math.max(...lines.map(l => l.length));
+    return lines.map(l => l.padEnd(w, ' '));
+  }
+  function mirrorLines(lines) {
+    return lines.map(l => [...l].reverse().map(c => MIR[c] || c).join(''));
+  }
+  const SPR = {};
+  for (const key of Object.keys(RAW)) {
+    const right = padLines(RAW[key]);
+    SPR[key] = { right, left: mirrorLines(right), w: right[0].length };
+  }
+
+  // Verhalten: Zonen im Wasser (Anteil der Wasserhöhe) und Rangfolge der Tiefen-Allele
+  const BANDS = { o: [0.02, 0.22], m: [0.4, 0.6], u: [0.8, 0.97] };
+  const DEPTH_RANK = { o: 3, m: 2, u: 1 };
+  const DEPTH_LABEL = { o: 'Oberfläche', m: 'Mitte', u: 'Boden' };
+
+  // Lebensräume in der Natur
+  const HABITATS = [
+    {
+      id: 'bach', name: 'Gebirgsbach',
+      desc: 'Schnell fließendes, kühles Wasser. Viele kleine, bunte Schwarmfische.',
+      colors: [3, 6, 7], depth: { o: 0.2, m: 0.5, u: 0.3 }, school: 0.8, long: 0.2, speed: [7, 11], catch: 0.7, pondSize: 8, size: [0.7, 1.1],
+      scene: [
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        '  ~~~  ~~~~   ~~~  ~~~~~  ~~~~  ~~~  ~~~',
+        '                                        ',
+        '        __                 @@@           ',
+        '   ____(__)_____       ___@@@@@___       ',
+        '__/_________________/____________\\_____',
+        ',,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,,'
+      ]
+    },
+    {
+      id: 'teich', name: 'Waldteich',
+      desc: 'Ruhiges Wasser mit Seerosen. Gemütliche Fische, eher Einzelgänger.',
+      colors: [4, 5, 6], depth: { o: 0.4, m: 0.4, u: 0.2 }, school: 0.3, long: 0.5, speed: [4, 7], catch: 0.6, pondSize: 5, size: [0.9, 1.4],
+      scene: [
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        ' ~~~~  ~~~   ~~~~~  ~~~~   ~~~~~  ~~~~ ',
+        '           (_)     ,--.                 ',
+        '   .---.  (___)   (    )     .-.        ',
+        '  (_____)_______(______)___(___)_______',
+        ',,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,,'
+      ]
+    },
+    {
+      id: 'see', name: 'Tiefer See',
+      desc: 'Kühles Wasser mit Schichten. Die Fische halten sich eher in der Tiefe auf.',
+      colors: [3, 7, 2], depth: { o: 0.2, m: 0.3, u: 0.5 }, school: 0.5, long: 0.6, speed: [5, 8], catch: 0.5, pondSize: 6, size: [1.0, 1.6],
+      scene: [
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        '              __/__                     ',
+        '       ______|_____|_____               ',
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        ':::::::::::::::::::::::::::::::::::::::::'
+      ]
+    },
+    {
+      id: 'riff', name: 'Korallenriff',
+      desc: 'Warmes, klares Meerwasser. Bunte Fische in großen Schwärmen, schwer zu fangen.',
+      colors: [2, 5, 4], depth: { o: 0.3, m: 0.5, u: 0.2 }, school: 0.75, long: 0.4, speed: [6, 10], catch: 0.4, pondSize: 9, size: [0.6, 1.0],
+      scene: [
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        ' ~~~~ ~~~~~~ ~~~~ ~~~~~~ ~~~~ ~~~~~~ ~~~',
+        '      _/\\_            V       Y           ',
+        '   V /(Y)\\  Y    V   /|\\   Y  /\\   V     ',
+        '==========================================',
+        '::::::::::::::::::::::::::::::::::::::::'
+      ]
+    },
+    {
+      id: 'tiefsee', name: 'Tiefsee',
+      desc: 'Dunkel und kalt. Langsame, seltene Fische am Boden.',
+      colors: [1, 4, 7], depth: { o: 0.05, m: 0.15, u: 0.8 }, school: 0.2, long: 0.8, speed: [3, 5], catch: 0.25, pondSize: 4, size: [1.2, 1.8],
+      scene: [
+        '                                        ',
+        '     .    o      o    .     o     .     ',
+        '  o     .    o         .        o   .   ',
+        '    ?      .     o           .     ?    ',
+        '   ...:::...    :::....:::...:::...   ',
+        '::::::::::::::::::::::::::::::::::::::::'
+      ]
+    }
+  ];
+
+  const ESC = { '<': '&lt;', '>': '&gt;', '&': '&amp;' };
+
+  let cols = 0, rows = 0, charW = 9.6;
+  let plants = [], dust = [];
+  let herd = [];          // Fischliste (Bestand)
+  let selected = [];      // gewählte Elternfische (max. 2)
+  let food = [];          // Futterflocken im Wasser
+  let nextId = 1;
+  let t = 0, last = performance.now();
+  let natureOpen = false;
+  let selectedHab = HABITATS[0];
+  let pond = null;        // lebende Fische im gewählten Lebensraum
+  let saveT = null;       // Verzögerung für das automatische Speichern
+  const SAVE_KEY = 'ascii-aquarium-save-v1';
+  const catches = {};
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const ri = (a, b) => Math.floor(rnd(a, b + 1));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const avg = (arr, fn) => arr.reduce((s, o) => s + fn(o), 0) / arr.length;
+  const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 2);   // Zeichen sind etwa doppelt so hoch wie breit
+  const tile = (line, w) => line.repeat(Math.ceil(w / line.length) + 1).slice(0, w);
+
+  function weighted(w) {
+    let r = Math.random();
+    const keys = Object.keys(w);
+    for (const k of keys) {
+      r -= w[k];
+      if (r < 0) return k;
+    }
+    return keys[keys.length - 1];
+  }
+
+  function measure() {
+    const probe = document.createElement('span');
+    probe.textContent = '0'.repeat(200);
+    tank.appendChild(probe);
+    charW = probe.getBoundingClientRect().width / 200 || 9.6;
+    probe.remove();
+  }
+
+  function showMsg(s) { msgEl.textContent = s; }
+
+  // ---------- Genetik ----------
+  // Gestalt: Allele 's' (kurz) und 'l' (lang); 'l' ist dominant.
+  // Farbe: Allele 1-7; das höhere Allel ist sichtbar.
+  // Tempo: polygen, Phänotyp = Mittelwert der beiden Allele.
+  // Tiefe: Allele 'o' (Oberfläche), 'm' (Mitte), 'u' (Boden); das höher gewertete Allel ist sichtbar.
+  // Schwarm: 's' (Schwarm) dominant gegenüber 'e' (Einzelgänger).
+  function founderGenes() {
+    return {
+      body: [pick(['s', 'l']), pick(['s', 'l'])],
+      color: [ri(1, 7), ri(1, 7)],
+      speed: [rnd(4, 10), rnd(4, 10)],
+      depth: [pick(['o', 'm', 'u']), pick(['o', 'm', 'u'])],
+      school: [pick(['s', 'e']), pick(['s', 'e'])],
+      size: [rnd(0.7, 1.5), rnd(0.7, 1.5)]
+    };
+  }
+  const isLong = g => g.body.includes('l');
+  const colorOf = g => Math.max(...g.color);
+  const speedOf = g => (g.speed[0] + g.speed[1]) / 2;
+  const depthOf = g => g.depth.reduce((a, b) => (DEPTH_RANK[a] >= DEPTH_RANK[b] ? a : b));
+  const isSchool = g => g.school.includes('s');
+  const spriteOf = f => (isLong(f.genes) ? SPR.long : SPR.short);
+  const dimsOf = f => ({ w: spriteOf(f).w * f.sc, h: spriteOf(f).right.length * f.sc });
+  const sizeLabel = sc => (sc < 0.9 ? 'klein' : sc < 1.2 ? 'mittel' : 'groß');
+
+  // Keimzelle: je ein Allel pro Gen, zufällig vom Elternteil
+  const gamete = pair => pair[Math.random() < 0.5 ? 0 : 1];
+
+  function breedGenes(a, b) {
+    const ga = a.genes, gb = b.genes;
+    const g = {
+      body: [gamete(ga.body), gamete(gb.body)],
+      color: [gamete(ga.color), gamete(gb.color)],
+      speed: [gamete(ga.speed), gamete(gb.speed)],
+      depth: [gamete(ga.depth), gamete(gb.depth)],
+      school: [gamete(ga.school), gamete(gb.school)],
+      size: [gamete(ga.size), gamete(gb.size)]
+    };
+    // Mutationen (selten)
+    if (Math.random() < 0.04) g.body[ri(0, 1)] = pick(['s', 'l']);
+    if (Math.random() < 0.05) g.color[ri(0, 1)] = ri(1, 7);
+    if (Math.random() < 0.10) {
+      const k = ri(0, 1);
+      g.speed[k] = clamp(g.speed[k] + rnd(-1, 1), 2, 12);
+    }
+    if (Math.random() < 0.03) g.depth[ri(0, 1)] = pick(['o', 'm', 'u']);
+    if (Math.random() < 0.03) g.school[ri(0, 1)] = pick(['s', 'e']);
+    if (Math.random() < 0.08) { const k = ri(0, 1); g.size[k] = clamp(g.size[k] + rnd(-0.1, 0.1), 0.5, 2); }
+    return g;
+  }
+
+  // Erbanlagen eines Wildfisches aus dem Lebensraum
+  function sampleGenes(h) {
+    return {
+      body: [Math.random() < h.long ? 'l' : 's', Math.random() < h.long ? 'l' : 's'],
+      color: [pick(h.colors), pick(h.colors)],
+      speed: [rnd(h.speed[0], h.speed[1]), rnd(h.speed[0], h.speed[1])],
+      depth: [weighted(h.depth), weighted(h.depth)],
+      school: [Math.random() < h.school ? 's' : 'e', Math.random() < h.school ? 's' : 'e'],
+      size: [rnd(h.size[0], h.size[1]), rnd(h.size[0], h.size[1])]
+    };
+  }
+
+  function makeFish(genes, gen, origin) {
+    const id = nextId++;
+    return {
+      id,
+      name: 'Fisch ' + id,
+      genes,
+      gen,
+      origin: origin || 'Zucht',
+      inTank: false,
+      x: 0, y: 0, vx: 0, vy: 0,
+      tOff: rnd(-0.5, 0.5),        // individuelle Abweichung von der Zieltiefe
+      spook: 0,                    // Sekunden, in denen der Fisch flieht
+      sc: (genes.size[0] + genes.size[1]) / 2,   // Größenfaktor
+      nextTurn: rnd(4, 12),
+      el: null,
+      dir: 0
+    };
+  }
+
+  // ---------- Becken und Liste ----------
+  const tankCount = () => herd.filter(f => f.inTank).length;
+
+  function targetY(f, rowsN) {
+    const h = dimsOf(f).h;
+    const wh = Math.max(0, rowsN - 2 - h);
+    const [lo, hi] = BANDS[depthOf(f.genes)];
+    return (lo + (hi - lo) * (0.5 + f.tOff * 0.8)) * wh;
+  }
+
+  function putInTank(f) {
+    f.inTank = true;
+    f.x = rnd(0, Math.max(0, cols - dimsOf(f).w));
+    f.y = targetY(f, rows);
+    f.vx = (Math.random() < 0.5 ? -1 : 1) * speedOf(f.genes);
+    f.vy = 0;
+    f.nextTurn = rnd(4, 12);
+  }
+
+  function toggleTank(f) {
+    if (f.inTank) {
+      f.inTank = false;
+    } else {
+      if (tankCount() >= MAX_IN_TANK) {
+        showMsg(`Das Becken ist voll (maximal ${MAX_IN_TANK} Fische).`);
+        return;
+      }
+      putInTank(f);
+    }
+    renderList();
+  }
+
+  function toggleParent(f) {
+    const i = selected.indexOf(f);
+    if (i >= 0) {
+      selected.splice(i, 1);
+    } else if (selected.length >= 2) {
+      showMsg('Es sind bereits zwei Eltern gewählt. Wähle zuerst einen ab.');
+      return;
+    } else {
+      selected.push(f);
+    }
+    showMsg('');
+    renderList();
+  }
+
+  function removeFish(f) {
+    if (f.el) f.el.remove();
+    herd = herd.filter(x => x !== f);
+    selected = selected.filter(x => x !== f);
+    showMsg(`${f.name} wurde aus der Liste entfernt.`);
+    renderList();
+  }
+
+  function newFounder() {
+    if (herd.length >= MAX_HERD) {
+      showMsg(`Die Liste ist voll (maximal ${MAX_HERD} Fische).`);
+      return null;
+    }
+    const f = makeFish(founderGenes(), 0, 'Neuer Fisch');
+    herd.push(f);
+    return f;
+  }
+
+  function breedPair() {
+    if (selected.length !== 2) return;
+    const [a, b] = selected;
+    const n = parseInt(litterSel.value, 10);
+    if (herd.length + n > MAX_HERD) {
+      showMsg('Dafür ist in der Liste nicht genug Platz.');
+      return;
+    }
+    const gen = Math.max(a.gen, b.gen) + 1;
+    for (let i = 0; i < n; i++) herd.push(makeFish(breedGenes(a, b), gen, 'Nachzucht'));
+    showMsg(`${n} Jungfische geschlüpft. Sie stehen in der Liste und können ins Becken gesetzt werden.`);
+    renderList();
+  }
+
+  // Klick/Leertaste: Futter ins Wasser geben
+  function dropFood(x, y) {
+    if (food.length >= 30) food.shift();
+    food.push({
+      x: clamp(x ?? ri(0, Math.max(0, cols - 1)), 0, Math.max(0, cols - 1)),
+      y: clamp(y ?? 1, 1, Math.max(1, rows - 2)),
+      age: 0
+    });
+  }
+
+  // Futter sinkt langsam, Fische in der Nähe schwimmen hin und fressen es
+  function updateFood(dt) {
+    for (const p of food) {
+      p.age += dt;
+      if (p.y < rows - 2) p.y = Math.min(rows - 2, p.y + dt * 2.5);
+    }
+    food = food.filter(p => p.age < 12);
+    if (food.length === 0) return;
+
+    for (const f of herd) {
+      if (!f.inTank || food.length === 0) continue;
+      const mouthX = f.vx > 0 ? f.x + dimsOf(f).w : f.x;
+      const mouthY = f.y;
+      let best = null, bd = Infinity;
+      for (const p of food) {
+        const d = Math.hypot(p.x - mouthX, (p.y - mouthY) * 2);
+        if (d < bd) { bd = d; best = p; }
+      }
+      if (!best || bd > 30) continue;
+      if (bd < 2) {
+        food = food.filter(p => p !== best);   // gefressen
+        continue;
+      }
+      const dir = best.x >= mouthX ? 1 : -1;
+      f.vx = dir * Math.max(Math.abs(f.vx), speedOf(f.genes) * 1.5);
+      f.vy = clamp((best.y - mouthY) * 0.8, -2, 2);
+      f.nextTurn = Math.max(f.nextTurn, 2);
+    }
+  }
+
+  // ---------- DOM-Hilfen ----------
+  function el(tag, attrs = {}, text) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v;
+      else node.setAttribute(k, v);
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function actionButton(label, pressed, onClick, aria) {
+    const b = el('button', { type: 'button', 'aria-label': aria || label });
+    b.textContent = label;
+    if (pressed !== undefined) b.setAttribute('aria-pressed', String(pressed));
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function describe(f) {
+    const g = f.genes;
+    return `${isLong(g) ? 'lang' : 'kurz'}, ${DEPTH_LABEL[depthOf(g)]}, ${isSchool(g) ? 'Schwarm' : 'Einzelgänger'}`;
+  }
+
+  function renderList() {
+    scheduleSave();
+    listEl.replaceChildren();
+    for (const f of herd) {
+      const g = f.genes;
+      const li = el('li', { class: 'fish' });
+      const sw = el('span', { class: 'swatch' });
+      sw.style.background = PAL[colorOf(g)];
+      sw.setAttribute('aria-hidden', 'true');
+
+      const info = el('div');
+      info.append(
+        el('strong', {}, f.name),
+        el('div', { class: 'meta' },
+          `Generation ${f.gen} · ${isLong(g) ? 'lang' : 'kurz'} · ${sizeLabel(f.sc)} (${f.sc.toFixed(2)}) · Tempo ${speedOf(g).toFixed(1)}`),
+        el('div', { class: 'meta' }, `Verhalten: ${describe(f)}`),
+        el('div', { class: 'meta' }, `Herkunft: ${f.origin}`),
+        el('div', { class: 'meta' },
+          `Erbanlagen: Gestalt ${g.body.join('')} · Farbe ${g.color.join('/')} · Tiefe ${g.depth.join('')} · Schwarm ${g.school.join('')} · Größe ${g.size.map(v => v.toFixed(1)).join('/')}`)
+      );
+
+      const actions = el('div', { class: 'actions' });
+      actions.append(
+        actionButton(f.inTank ? 'Aus dem Becken' : 'Ins Becken', f.inTank,
+          () => toggleTank(f), `${f.name} ${f.inTank ? 'aus dem Becken nehmen' : 'ins Becken setzen'}`),
+        actionButton('Als Elternteil', selected.includes(f),
+          () => toggleParent(f), `${f.name} als Elternteil wählen`),
+        actionButton('Entfernen', undefined,
+          () => removeFish(f), `${f.name} entfernen`)
+      );
+      info.append(actions);
+
+      li.append(sw, info);
+      listEl.append(li);
+    }
+
+    countEl.textContent = `${herd.length} Fische insgesamt · ${tankCount()} im Becken`;
+    if (selected.length === 2) {
+      pairEl.textContent = `Elternpaar: ${selected[0].name} × ${selected[1].name}`;
+    } else {
+      pairEl.textContent = `Gewählte Eltern: ${selected.length} von 2`;
+    }
+    breedBtn.disabled = selected.length !== 2;
+  }
+
+  // ---------- Natur ----------
+  function buildHabitatButtons() {
+    habitatsEl.replaceChildren();
+    for (const h of HABITATS) {
+      habitatsEl.append(actionButton(h.name, h === selectedHab, () => selectHabitat(h)));
+    }
+  }
+
+  function selectHabitat(h) {
+    selectedHab = h;
+    habitatInfo.textContent = `${h.desc} Fangchance: ${Math.round(h.catch * 100)} %.`;
+    [...habitatsEl.querySelectorAll('button')].forEach((b, i) => {
+      b.setAttribute('aria-pressed', String(HABITATS[i] === h));
+    });
+    catchMsg.textContent = '';
+    if (natureOpen && (!pond || pond.habitat !== h)) resetPond(h);
+  }
+
+  function waterDims() {
+    const r = natureWater.getBoundingClientRect();
+    return {
+      cols: Math.max(20, Math.floor(r.width / charW)),
+      rows: Math.max(5, Math.floor(r.height / LINE))
+    };
+  }
+
+  // Hintergrund: Szene des Lebensraums am Grund, Wasser darüber leer
+  function renderPondBg() {
+    if (!pond) { pondBg.textContent = ''; return; }
+    const { cols: C, rows: R, habitat: h } = pond;
+    const lines = [];
+    for (let r = 0; r < R; r++) lines.push(' '.repeat(C));
+    h.scene.forEach((ln, i) => {
+      const row = R - h.scene.length + i;
+      if (row >= 0 && row < R) lines[row] = tile(ln, C);
+    });
+    pondBg.textContent = lines.join('\n');
+  }
+
+  function spawnPondFish() {
+    const f = makeFish(sampleGenes(pond.habitat), 0, pond.habitat.name);
+    f.inTank = true;
+    f.x = rnd(0, Math.max(0, pond.cols - dimsOf(f).w));
+    f.y = targetY(f, pond.rows);
+    f.vx = (Math.random() < 0.5 ? -1 : 1) * speedOf(f.genes);
+    f.vy = 0;
+    pond.fish.push(f);
+  }
+
+  function resetPond(h) {
+    const d = waterDims();
+    pondLayer.replaceChildren();
+    pond = { habitat: h, cols: d.cols, rows: d.rows, fish: [], pending: 0, nextSpawn: 0 };
+    for (let i = 0; i < h.pondSize; i++) spawnPondFish();
+    renderPondBg();
+  }
+
+  function sizePond() {
+    if (!pond) return;
+    const d = waterDims();
+    pond.cols = d.cols;
+    pond.rows = d.rows;
+    renderPondBg();
+  }
+
+  function updateStats() {
+    const total = Object.values(catches).reduce((s, n) => s + n, 0);
+    const parts = HABITATS.map(h => `${h.name}: ${catches[h.id] || 0}`);
+    catchStats.textContent = `Insgesamt gefangen: ${total} (${parts.join(' · ')})`;
+  }
+
+  // Trefferprüfung: liegt der Klick auf einem Fisch?
+  function pondHit(e) {
+    const r = natureWater.getBoundingClientRect();
+    const cx = (e.clientX - r.left) / charW;
+    const cy = (e.clientY - r.top) / LINE;
+    let best = null, bd = Infinity;
+    for (const f of pond.fish) {
+      const { w, h } = dimsOf(f);
+      if (cx >= f.x - 0.3 && cx <= f.x + w + 0.3 && cy >= f.y - 0.3 && cy <= f.y + h + 0.3) {
+        const d = Math.hypot(cx - (f.x + w / 2), cy - (f.y + h / 2));
+        if (d < bd) { bd = d; best = f; }
+      }
+    }
+    return best;
+  }
+
+  function tryCatch(f) {
+    const h = pond.habitat;
+    if (herd.length >= MAX_HERD) {
+      catchMsg.textContent = 'Die Fischliste ist voll. Entferne erst einen Fisch.';
+      return;
+    }
+    if (Math.random() < h.catch) {
+      pond.fish = pond.fish.filter(x => x !== f);
+      if (f.el) f.el.remove();
+      f.el = null;
+      f.dir = 0;
+      f.inTank = false;
+      f.spook = 0;
+      f.origin = h.name;
+      herd.push(f);
+      catches[h.id] = (catches[h.id] || 0) + 1;
+
+      const now = performance.now();
+      pond.pending++;
+      if (pond.nextSpawn < now) pond.nextSpawn = now + RESPAWN_MS;
+      catchMsg.textContent = `Gefangen: ${f.name} (${describe(f)}). Er ist jetzt in der Fischliste.`;
+      renderList();
+      updateStats();
+    } else {
+      f.spook = 1.5;   // der Fisch flieht kurz
+      catchMsg.textContent = 'Der Fisch ist entwischt. Versuch es noch einmal.';
+    }
+  }
+
+  function setView(view) {
+    natureOpen = view === 'nature';
+    natureSec.hidden = !natureOpen;
+    viewAqua.setAttribute('aria-pressed', String(!natureOpen));
+    viewNature.setAttribute('aria-pressed', String(natureOpen));
+    if (natureOpen) {
+      if (!pond || pond.habitat !== selectedHab) resetPond(selectedHab);
+      else sizePond();
+    }
+    last = performance.now();
+  }
+
+  // ---------- Becken-Anzeige ----------
+  function layout() {
+    const plantCount = Math.max(3, Math.floor(cols / 9));
+    plants = Array.from({ length: plantCount }, () => ({
+      x: ri(0, Math.max(0, cols - 1)),
+      h: clamp(ri(3, 7), 2, Math.max(2, rows - 4)),
+      phase: rnd(0, Math.PI * 2)
+    }));
+    const dustCount = Math.floor(cols * rows / 60);
+    dust = Array.from({ length: dustCount }, () => ({
+      x: ri(0, cols - 1), y: ri(0, Math.max(0, rows - 1))
+    }));
+  }
+
+  function resize() {
+    cols = Math.max(20, Math.floor(window.innerWidth / charW));
+    rows = Math.max(10, Math.floor(window.innerHeight / LINE));
+    layout();
+    sizePond();
+  }
+
+  // Ein Fisch in einer Welt W (Becken oder Lebensraum); W = {cols, rows, fish}
+  function updateFish(f, dt, W) {
+    const dm = dimsOf(f);
+    if (f.spook > 0) f.spook -= dt;
+    const sp = speedOf(f.genes) * (f.spook > 0 ? 2 : 1);
+    const maxY = Math.max(0, W.rows - 2 - dm.h);
+    const maxX = Math.max(0, W.cols - dm.w);
+
+    // Tiefe: sanft zur Zieltiefe federn
+    const ty = targetY(f, W.rows);
+    f.vy += ((ty - f.y) * 1.5 - f.vy * 1.2) * dt + rnd(-1, 1) * dt * 0.3;
+    f.vy = clamp(f.vy, -1.5, 1.5);
+
+    // Verhalten: Schwarm oder Einzelgänger
+    if (isSchool(f.genes)) {
+      const mates = W.fish.filter(o => o !== f && o.inTank && isSchool(o.genes) && depthOf(o.genes) === depthOf(f.genes) && dist(f, o) < 14);
+      if (mates.length) {
+        const avgVx = avg(mates, o => o.vx);
+        const cx = avg(mates, o => o.x);
+        const cy = avg(mates, o => o.y);
+        f.vx += (avgVx - f.vx) * 1.5 * dt;      // gleiche Richtung wie der Schwarm
+        f.vx += (cx - f.x) * 0.3 * dt;           // zusammenbleiben (waagerecht)
+        f.vy += (cy - f.y) * 0.3 * dt;           // zusammenbleiben (senkrecht)
+      }
+    } else {
+      let near = null, nd = Infinity;
+      for (const o of W.fish) {
+        if (o === f || !o.inTank) continue;
+        const d = dist(f, o);
+        if (d < nd) { nd = d; near = o; }
+      }
+      if (near && nd < 9) {               // Einzelgänger halten Abstand
+        f.vx += Math.sign(f.x - near.x || 1) * sp * 1.5 * dt;
+        f.vy += Math.sign(f.y - near.y || 1) * 1.0 * dt;
+      }
+    }
+
+    // Zufälliges Wenden (nur Einzelgänger, Schwärme folgen dem Schwarm)
+    f.nextTurn -= dt;
+    if (f.nextTurn <= 0) {
+      if (!isSchool(f.genes)) f.vx = -f.vx * rnd(0.9, 1.1);
+      f.nextTurn = rnd(3, 7);
+    }
+
+    // Geschwindigkeit in sinnvollen Grenzen halten
+    const dirX = f.vx < 0 ? -1 : 1;
+    f.vx = dirX * clamp(Math.abs(f.vx), 0.5 * sp, 2 * sp);
+
+    f.x += f.vx * dt;
+    f.y += f.vy * dt;
+
+    if (f.y < 0) { f.y = 0; f.vy = Math.abs(f.vy); }
+    if (f.y > maxY) { f.y = maxY; f.vy = -Math.abs(f.vy); }
+    if (f.x < 0) { f.x = 0; f.vx = Math.abs(f.vx); }
+    if (f.x > maxX) { f.x = maxX; f.vx = -Math.abs(f.vx); }
+  }
+
+  function update(dt) {
+    t += dt;
+    const W = { cols, rows, fish: herd };
+    for (const f of herd) if (f.inTank) updateFish(f, dt, W);
+    updateFood(dt);
+  }
+
+  function updatePond(dt, now) {
+    if (!pond) return;
+    for (const f of pond.fish) updateFish(f, dt, pond);
+    if (pond.pending > 0 && now >= pond.nextSpawn) {
+      spawnPondFish();
+      pond.pending--;
+      pond.nextSpawn = now + RESPAWN_MS;
+    }
+  }
+
+  // Fische als eigene, frei in Pixeln positionierte Elemente
+  function renderFishList(list, layer) {
+    for (const f of list) {
+      if (f.inTank) {
+        if (!f.el) {
+          f.el = el('pre', { class: 'fx c' + colorOf(f.genes) });
+          f.el.style.fontSize = (16 * f.sc) + 'px';
+          f.el.style.lineHeight = (18 * f.sc) + 'px';
+          f.dir = 0;
+          layer.append(f.el);
+        }
+        const dir = f.vx > 0 ? 1 : -1;
+        if (f.dir !== dir) {
+          const s = spriteOf(f);
+          f.el.textContent = (dir > 0 ? s.right : s.left).join('\n');
+          f.dir = dir;
+        }
+        f.el.style.display = 'block';
+        f.el.style.transform = `translate(${(f.x * charW).toFixed(2)}px, ${(f.y * LINE).toFixed(2)}px)`;
+      } else if (f.el) {
+        f.el.style.display = 'none';
+      }
+    }
+  }
+
+  function draw() {
+    const N = cols * rows;
+    const ch = new Array(N).fill(' ');
+    const col = new Uint8Array(N);
+
+    const put = (x, y, c, k) => {
+      x = Math.round(x); y = Math.round(y);
+      if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+      const i = y * cols + x;
+      ch[i] = c; col[i] = k;
+    };
+
+    for (const d of dust) put(d.x, d.y, '.', C_DUST);
+    for (const p of food) put(p.x, p.y, '*', C_FOOD);
+
+    for (const p of plants) {
+      for (let k = 0; k < p.h; k++) {
+        const y = rows - 1 - k;
+        const sway = Math.round(Math.sin(t * 1.6 + p.phase + k * 0.6) * (0.6 + k * 0.25));
+        const c = sway < 0 ? '(' : sway > 0 ? ')' : '|';
+        put(p.x + sway, y, c, k % 2 ? C_SEA1 : C_SEA2);
+      }
+    }
+
+    let html = '';
+    for (let y = 0; y < rows; y++) {
+      let cur = 0;
+      for (let x = 0; x < cols; x++) {
+        const i = y * cols + x;
+        const k = col[i];
+        if (k !== cur) {
+          if (cur) html += '</span>';
+          if (k) html += '<span class="c' + k + '">';
+          cur = k;
+        }
+        const c = ch[i];
+        html += ESC[c] || c;
+      }
+      if (cur) html += '</span>';
+      if (y < rows - 1) html += '\n';
+    }
+    tank.innerHTML = html;
+  }
+
+  // ---------- Ereignisse ----------
+  toggle.addEventListener('click', () => {
+    const open = panel.hidden;
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+
+  viewAqua.addEventListener('click', () => setView('aqua'));
+  viewNature.addEventListener('click', () => setView('nature'));
+
+  newBtn.addEventListener('click', () => {
+    const f = newFounder();
+    if (f) { showMsg(`${f.name} wurde in die Liste aufgenommen.`); renderList(); }
+  });
+
+  breedBtn.addEventListener('click', breedPair);
+
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('#panel, #nav, #natureInfo, #habitats')) return;
+    if (natureOpen) {
+      if (!pond || !e.target.closest('#natureWater')) return;
+      const f = pondHit(e);
+      if (f) tryCatch(f);
+      return;
+    }
+    const r = tank.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / charW) - 2;
+    const y = Math.floor((e.clientY - r.top) / LINE);
+    dropFood(x, y);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (natureOpen) return;
+    if (e.target !== document.body) return;   // Bedienelemente behalten ihre eigene Tastatursteuerung
+    if (e.code === 'Space' || e.key === 'Enter') {
+      e.preventDefault();
+      dropFood(rnd(0, Math.max(0, cols - 1)), 1);
+    }
+  });
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { measure(); resize(); }, 150);
+  });
+
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (natureOpen) {
+      updatePond(dt * SPEED, now);
+      renderFishList(pond ? pond.fish : [], pondLayer);
+    } else {
+      update(dt * SPEED);
+      draw();
+      renderFishList(herd, fishLayer);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Speichern ----------
+  const saveInfo = document.getElementById('saveInfo');
+  const importFile = document.getElementById('importFile');
+  const GENE_KEYS = ['body', 'color', 'speed', 'depth', 'school', 'size'];
+
+  function snapshot() {
+    return {
+      app: 'ascii-aquarium',
+      version: 1,
+      savedAt: new Date().toISOString(),
+      nextId,
+      catches: { ...catches },
+      fish: herd.map(f => ({ id: f.id, name: f.name, genes: f.genes, gen: f.gen, origin: f.origin, inTank: f.inTank }))
+    };
+  }
+
+  function validGenes(g) {
+    return !!g && GENE_KEYS.every(k => Array.isArray(g[k]) && g[k].length === 2);
+  }
+
+  function applyState(state) {
+    herd.forEach(f => { if (f.el) f.el.remove(); });
+    herd = [];
+    selected = [];
+    Object.keys(catches).forEach(k => delete catches[k]);
+    Object.assign(catches, state.catches || {});
+    let maxId = 0;
+    for (const d of state.fish) {
+      if (!validGenes(d.genes)) continue;
+      const f = makeFish(d.genes, Number(d.gen) || 0, typeof d.origin === 'string' ? d.origin : 'Zucht');
+      f.id = Number(d.id) || f.id;
+      f.name = typeof d.name === 'string' ? d.name : 'Fisch ' + f.id;
+      maxId = Math.max(maxId, f.id);
+      herd.push(f);
+      if (d.inTank && tankCount() < MAX_IN_TANK) putInTank(f);
+    }
+    nextId = Math.max(nextId, maxId + 1);
+    renderList();
+    updateStats();
+  }
+
+  function startFresh() {
+    applyState({ catches: {}, fish: [] });
+    for (let i = 0; i < 2; i++) {
+      const f = makeFish(founderGenes(), 0, 'Startbestand');
+      herd.push(f);
+      putInTank(f);
+    }
+    renderList();
+    updateStats();
+  }
+
+  function saveNow(feedback) {
+    clearTimeout(saveT);
+    saveT = null;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot()));
+      const time = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      saveInfo.textContent = `Automatisch im Browser gespeichert (zuletzt ${time}).`;
+      if (feedback) showMsg('Aquarium gespeichert.');
+      return true;
+    } catch (e) {
+      saveInfo.textContent = 'Im Browser kann nicht gespeichert werden. Bitte sichere das Aquarium als Datei.';
+      if (feedback) showMsg('Speichern im Browser nicht möglich. Nutze „Als Datei sichern“.');
+      return false;
+    }
+  }
+
+  function scheduleSave() {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => saveNow(false), 1500);
+  }
+
+  function loadSaved() {
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { raw = null; }
+    if (!raw) return false;
+    try {
+      const data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.fish)) return false;
+      applyState(data);
+      showMsg('Dein gespeichertes Aquarium ist geladen.');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function exportFile() {
+    const blob = new Blob([JSON.stringify(snapshot(), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ascii-aquarium-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showMsg('Die Datei wurde erstellt. Sie liegt im Download-Ordner.');
+  }
+
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files && importFile.files[0];
+    importFile.value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!data || data.app !== 'ascii-aquarium' || !Array.isArray(data.fish)) throw new Error('format');
+      applyState(data);
+      saveNow(false);
+      showMsg(`Aquarium geladen: ${herd.length} Fische.`);
+    } catch (e) {
+      showMsg('Diese Datei konnte nicht geladen werden. Bitte nimm eine Datei, die mit „Als Datei sichern“ erstellt wurde.');
+    }
+  });
+
+  document.getElementById('saveNow').addEventListener('click', () => saveNow(true));
+  document.getElementById('exportBtn').addEventListener('click', exportFile);
+  document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('Wirklich neu beginnen? Der gespeicherte Bestand wird gelöscht.')) return;
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignorieren */ }
+    startFresh();
+    saveNow(false);
+    showMsg('Neuer Start. Zwei Fische schwimmen im Becken.');
+  });
+  window.addEventListener('pagehide', () => saveNow(false));
+
+  // Start
+  panel.hidden = window.innerWidth < 800;
+  toggle.setAttribute('aria-expanded', String(!panel.hidden));
+  measure();
+  resize();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { measure(); resize(); });
+  }
+  if (!loadSaved()) startFresh();
+  buildHabitatButtons();
+  selectHabitat(selectedHab);
+  updateStats();
+  renderList();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
