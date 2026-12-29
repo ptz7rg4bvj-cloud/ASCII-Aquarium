@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Aquarium">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACEElEQVR42u3XsVEDQRBEUdR1WESACheLwIiJ/MgCBw9LmHezM/t+ABQ7etWC23H/eJIeFScQHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhOCQ4BIfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOLQVjp+vNxe8oKo7p+nvTUaPrxU+zmNRe9t0120wGvxByseYwTjlvxU+ht0wg99mMNbCwceko2WfpxqMJXDwMeNK2fblBqMSBx/dzxKHMBhlOPjoe4e4i8EoxrGzj74PjzMZjCVwbOVjwEvjagZjIRyzfUx62tHoiM+f3/6O2QLHw0+68OdYjlW+Vlb7RD1tFRyDZfw9cMYbQ4aXLoFjHxkzJiRkeHgxjm1ltJ6QkGFCynCQ0XdCQoYJKcBBRvcJCRkm5FIcZMyYkJBhQi7CQcakCQkZJuR0HGTMm5CQYUJOxEHG1AkJGSbkv27H/cMHoCv+lRUcgkNwSHAIDsEhOFTW8fL67gqyHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3AIDsEhOCQ4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhODSrX4Sxm6inVWCkAAAAAElFTkSuQmCC">
-<title>ASCII-Aquarium mit Natur und Zucht</title>
+<title>ASCII-Aquarium mit Zucht</title>
 <style>
   [hidden] { display: none !important; }
   html, body {
@@ -41,6 +41,17 @@
     pointer-events: none;
   }
   #fishLayer { position: fixed; }
+  #foodLayer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  #plantLayer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .bubble { color: #ffffff; }
+  #careStatus {
+    align-self: center;
+    font-size: 13px;
+    color: #cfe8f7;
+    background: rgba(4, 26, 43, 0.75);
+    border-radius: 6px;
+    padding: 5px 9px;
+  }
   .fx {
     position: absolute;
     left: 0;
@@ -129,7 +140,7 @@
     position: fixed;
     inset: 0;
     z-index: 2;
-    background: #041a2b;
+    background: transparent;
     color: #cfe8f7;
     overflow: hidden;
   }
@@ -144,12 +155,12 @@
   }
   #natureWater {
     position: absolute;
-    top: 110px;
+    top: 0;
     left: 0;
     right: 0;
     bottom: 0;
     overflow: hidden;
-    cursor: pointer;
+    pointer-events: none;
   }
   #pondBg {
     position: absolute;
@@ -218,7 +229,7 @@
       padding-bottom: 4px;
     }
     #habitats button { white-space: nowrap; flex: 0 0 auto; }
-    #natureWater { top: 120px; }
+    #natureWater { top: 0; }
     #natureInfo {
       max-height: 34vh;
       width: auto;
@@ -227,28 +238,72 @@
       padding: 8px 10px;
     }
   }
+  /* Shop, Fischbilder und Jungfische */
+  #shopPanel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 92vw);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 16px;
+    padding-right: calc(16px + env(safe-area-inset-right));
+    background: rgba(4, 26, 43, 0.97);
+    border-left: 1px solid #1d4a66;
+    color: #cfe8f7;
+    font-size: 14px;
+    line-height: 1.45;
+    z-index: 3;
+  }
+  #shopPanel h1 { font-size: 18px; margin: 0 0 8px; }
+  #shopPanel p { margin: 6px 0; }
+  #shopOffers { list-style: none; padding: 0; margin: 12px 0 0; }
+  .fish { grid-template-columns: 58px 1fr; }
+  .fish-portrait { display: block; width: 56px; height: 42px; border-radius: 6px; border: 1px solid #1d4a66; background: #08263a; }
+  .shop-fish { grid-template-columns: 58px 1fr; }
+  #eggLayer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .egg {
+    position: absolute;
+    color: #ff8f91;
+    font: 20px/1 "JetBrains Mono", Menlo, Consolas, monospace;
+    text-shadow: 0 0 7px rgba(255, 143, 145, .55);
+  }
+  #toggle { width: 44px; height: 44px; padding: 0; font-size: 24px; line-height: 1; border-radius: 50%; }
+  @media (max-width: 799px) {
+    #panel, #shopPanel {
+      width: 100vw;
+      max-width: 100vw;
+      border-left: none;
+      padding-top: calc(64px + env(safe-area-inset-top));
+      height: 100dvh;
+    }
+  }
 </style>
 </head>
 <body>
 <pre id="tank" role="img" aria-label="ASCII-Aquarium mit schwimmenden Fischen"></pre>
+<div id="plantLayer" aria-hidden="true"></div>
 <div id="fishLayer" aria-hidden="true"></div>
-<div id="hint">Klicken oder Leertaste: Futter ins Wasser geben · Natur zum Angeln</div>
+<div id="eggLayer" aria-hidden="true"></div>
+<div id="foodLayer" aria-hidden="true"></div>
+<div id="hint">Tippen oder Leertaste: Futter geben · Mit „o“ Fischliste öffnen</div>
 
 <nav id="nav" aria-label="Ansichten">
-  <button id="viewAqua" type="button" aria-pressed="true">Aquarium</button>
-  <button id="viewNature" type="button" aria-pressed="false">Natur</button>
-  <button id="toggle" type="button" aria-expanded="false" aria-controls="panel">Fischliste</button>
+  <button id="toggle" type="button" aria-expanded="false" aria-controls="panel" aria-label="Zwischen Aquarium und Fischliste wechseln">o</button>
+  <span id="careStatus" role="status"></span>
 </nav>
 
 <aside id="panel" aria-label="Fischliste und Zucht">
   <h1>Fischbestand</h1>
   <p id="count"></p>
   <div class="row">
+    <button id="openShop" type="button">Shop</button>
     <button id="newFish" type="button">Neuen Fisch anlegen</button>
   </div>
 
   <h2>Zucht</h2>
-  <p>Wähle bei zwei Fischen „Als Elternteil“, dann kannst du Jungfische brüten. Jungfische landen zunächst in der Liste.</p>
+  <p>Wähle bei zwei Fischen „Als Elternteil“ und starte die Zucht. Die salmonrosa markierten Eier schlüpfen nach etwa 8 Sekunden. Jungfische kommen ins Aquarium, sofern dort Platz ist; sonst bleiben sie zunächst in der Liste.</p>
   <p id="pair"></p>
   <div class="row">
     <label for="litter">Anzahl Jungfische</label>
@@ -259,6 +314,13 @@
       <option value="4">4</option>
     </select>
     <button id="breed" type="button" disabled>Brüten</button>
+  </div>
+
+  <h2>Pflege</h2>
+  <p>Füttere deine Fische, indem du ins Becken klickst. Achte auf sauberes Wasser. Hungrige oder kranke Fische geht es schlechter. Wer zu lange wartet, kann Fische verlieren.</p>
+  <p id="careInfo"></p>
+  <div class="row">
+    <button id="waterBtn" type="button">Wasser wechseln</button>
   </div>
 
   <h2>Speichern</h2>
@@ -274,6 +336,14 @@
   <p id="msg" role="status" aria-live="polite"></p>
 
   <ul id="list"></ul>
+</aside>
+
+<aside id="shopPanel" aria-label="Fisch-Shop" hidden>
+  <h1>Fisch-Shop</h1>
+  <p id="shopCoins"></p>
+  <p>Hier findest du immer drei Fische. Jeder kostet 10 Münzen. Gekaufte Fische kommen zuerst in deine Fischliste.</p>
+  <div class="row"><button id="backToList" type="button">Zur Fischliste</button></div>
+  <ul id="shopOffers" class="shop-offers"></ul>
 </aside>
 
 <section id="nature" aria-label="Natur und Angeln" hidden>
@@ -295,11 +365,17 @@
 (() => {
   const tank = document.getElementById('tank');
   const fishLayer = document.getElementById('fishLayer');
+  const plantLayer = document.getElementById('plantLayer');
+  const eggLayer = document.getElementById('eggLayer');
+  const foodLayer = document.getElementById('foodLayer');
   const hint = document.getElementById('hint');
   const toggle = document.getElementById('toggle');
-  const viewAqua = document.getElementById('viewAqua');
-  const viewNature = document.getElementById('viewNature');
   const panel = document.getElementById('panel');
+  const shopPanel = document.getElementById('shopPanel');
+  const shopList = document.getElementById('shopOffers');
+  const shopCoinsEl = document.getElementById('shopCoins');
+  const openShopBtn = document.getElementById('openShop');
+  const backToListBtn = document.getElementById('backToList');
   const natureSec = document.getElementById('nature');
   const natureWater = document.getElementById('natureWater');
   const pondBg = document.getElementById('pondBg');
@@ -366,72 +442,75 @@
   const DEPTH_LABEL = { o: 'Oberfläche', m: 'Mitte', u: 'Boden' };
 
   // Lebensräume in der Natur
+  // water: Anteil der Höhe, den das Wasser einnimmt (Rest ist Ufer/Luft)
+  // bank: Zeilen über der Wasseroberfläche (Ufer, Schilf, Gras)
+  // surface: Muster für die Wasseroberfläche
+  // scene: Untergrund am Boden (Steine, Sand, Schlamm, Riff)
   const HABITATS = [
     {
+      shy: 0.4, rest: 0.25,
       id: 'bach', name: 'Gebirgsbach',
-      desc: 'Schnell fließendes, kühles Wasser. Viele kleine, bunte Schwarmfische.',
-      colors: [3, 6, 7], depth: { o: 0.2, m: 0.5, u: 0.3 }, school: 0.8, long: 0.2, speed: [7, 11], catch: 0.7, pondSize: 8, size: [0.7, 1.1],
+      desc: 'Flaches, schnell fließendes, kühles Wasser über Kies und Steinen. Die Fische halten sich dicht am Grund auf und schießen in kleinen Schwärmen durch die Strömung.',
+      colors: [3, 6, 7], depth: { o: 0.1, m: 0.25, u: 0.65 }, school: 0.9, long: 0.2, speed: [7, 11], catch: 0.7, pondSize: 8, size: [0.7, 1.1],
+      water: 0.55,
+      bank: ['  "  ,,"  "  ,,  "   "  ,,"  "   ,,"  "  ,,  '],
+      surface: '~~~ ~~ ~~~~ ~~ ~~~ ~~~~~ ~~ ~~~~ ~~~ ~~ ',
       scene: [
-        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
-        '  ~~~  ~~~~   ~~~  ~~~~~  ~~~~  ~~~  ~~~',
-        '                                        ',
-        '        __                 @@@           ',
-        '   ____(__)_____       ___@@@@@___       ',
-        '__/_________________/____________\\_____',
-        ',,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,,'
+        '   O     o   .    O     o   .   O   .   ',
+        ' .  o  O    .  o     O .  .  o    O  . ',
+        ',:.,;.,:.,.;.,:.,.,;.,:.,.,;.,:.,.,:.,;.'
       ]
     },
     {
+      shy: 0.7, rest: 0.6,
       id: 'teich', name: 'Waldteich',
-      desc: 'Ruhiges Wasser mit Seerosen. Gemütliche Fische, eher Einzelgänger.',
-      colors: [4, 5, 6], depth: { o: 0.4, m: 0.4, u: 0.2 }, school: 0.3, long: 0.5, speed: [4, 7], catch: 0.6, pondSize: 5, size: [0.9, 1.4],
+      desc: 'Stilles, warmes Wasser mit Schlamm, Schilf und Seerosen. Die Fische suchen am Grund nach Futter und ziehen sich bei Gefahr ins Schilf zurück. Meist Einzelgänger.',
+      colors: [4, 5, 6], depth: { o: 0.2, m: 0.3, u: 0.5 }, school: 0.05, long: 0.5, speed: [3, 6], catch: 0.6, pondSize: 5, size: [0.9, 1.4],
+      water: 0.8,
+      bank: [' |  /|  |  |\\   |  /|  |  |\\  |  /| '],
+      surface: '~ ~~ ~~~ ~ ~~ ~~~~ ~ ~~ ~~~ ~ ~~ ',
       scene: [
-        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
-        ' ~~~~  ~~~   ~~~~~  ~~~~   ~~~~~  ~~~~ ',
-        '           (_)     ,--.                 ',
-        '   .---.  (___)   (    )     .-.        ',
-        '  (_____)_______(______)___(___)_______',
-        ',,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,,'
+        '    ___     __ .    ___       __    ',
+        '___(___)___(__)____(___)_____(__)____',
+        ',.,:,.,.,:,.,.,:,.,.,:,.,.,:,.,.,:,.,'
       ]
     },
     {
+      shy: 0.35, rest: 0.2,
       id: 'see', name: 'Tiefer See',
-      desc: 'Kühles Wasser mit Schichten. Die Fische halten sich eher in der Tiefe auf.',
-      colors: [3, 7, 2], depth: { o: 0.2, m: 0.3, u: 0.5 }, school: 0.5, long: 0.6, speed: [5, 8], catch: 0.5, pondSize: 6, size: [1.0, 1.6],
+      desc: 'Tiefes, kühles Wasser mit Schichten. Die Fische halten sich in mittlerer und großer Tiefe auf und ziehen in großen, lockeren Schwärmen.',
+      colors: [3, 7, 2], depth: { o: 0.15, m: 0.55, u: 0.3 }, school: 0.85, long: 0.6, speed: [4, 7], catch: 0.5, pondSize: 6, size: [1.0, 1.6],
+      water: 1,
+      surface: '~~~~~~~~~~ ~~~~~~~~~ ~~~~~~~~~ ',
       scene: [
-        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
-        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
-        '              __/__                     ',
-        '       ______|_____|_____               ',
-        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
-        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        '              __/\\__                     ',
+        '      ______/______\\______              ',
         ':::::::::::::::::::::::::::::::::::::::::'
       ]
     },
     {
+      shy: 0.5, rest: 0.3,
       id: 'riff', name: 'Korallenriff',
-      desc: 'Warmes, klares Meerwasser. Bunte Fische in großen Schwärmen, schwer zu fangen.',
-      colors: [2, 5, 4], depth: { o: 0.3, m: 0.5, u: 0.2 }, school: 0.75, long: 0.4, speed: [6, 10], catch: 0.4, pondSize: 9, size: [0.6, 1.0],
+      desc: 'Warmes, klares Meerwasser am Korallenriff. Bunte Fische schwimmen in Schwärmen dicht an den Korallen und suchen das Futter zwischen den Riffstrukturen. Schwer zu fangen.',
+      colors: [2, 5, 4], depth: { o: 0.3, m: 0.55, u: 0.15 }, school: 0.8, long: 0.4, speed: [6, 10], catch: 0.4, pondSize: 9, size: [0.6, 1.0],
+      water: 1,
+      surface: '~~~~ ~~ ~~~~ ~~~ ~~~~ ~~ ~~~~~ ',
       scene: [
-        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
-        ' ~~~~ ~~~~~~ ~~~~ ~~~~~~ ~~~~ ~~~~~~ ~~~',
-        '      _/\\_            V       Y           ',
         '   V /(Y)\\  Y    V   /|\\   Y  /\\   V     ',
-        '==========================================',
+        '==_==_==_==_==_==_==_==_==_==_==_==_==',
         '::::::::::::::::::::::::::::::::::::::::'
       ]
     },
     {
+      shy: 0.6, rest: 0.7,
       id: 'tiefsee', name: 'Tiefsee',
-      desc: 'Dunkel und kalt. Langsame, seltene Fische am Boden.',
-      colors: [1, 4, 7], depth: { o: 0.05, m: 0.15, u: 0.8 }, school: 0.2, long: 0.8, speed: [3, 5], catch: 0.25, pondSize: 4, size: [1.2, 1.8],
+      desc: 'Dunkle, kalte Tiefe nahe dem Boden. Die Fische sind langsam, leben meist allein und suchen die Felsen am Grund ab.',
+      colors: [1, 4, 7], depth: { o: 0.02, m: 0.1, u: 0.88 }, school: 0.02, long: 0.8, speed: [1.5, 3], catch: 0.25, pondSize: 4, size: [1.2, 1.8],
+      water: 1,
       scene: [
-        '                                        ',
-        '     .    o      o    .     o     .     ',
-        '  o     .    o         .        o   .   ',
-        '    ?      .     o           .     ?    ',
-        '   ...:::...    :::....:::...:::...   ',
-        '::::::::::::::::::::::::::::::::::::::::'
+        '   _/\\__    __/\\_     ___/\\__    __/\\_ ',
+        '__/_____\\__/_______\\_____/________\\__',
+        ':::.:::..::::.:::...::::.:::..::::.::'
       ]
     }
   ];
@@ -441,8 +520,16 @@
   let cols = 0, rows = 0, charW = 9.6;
   let plants = [], dust = [];
   let herd = [];          // Fischliste (Bestand)
+  let eggs = [];          // befruchtete Eier, die noch schlüpfen
+  let shopStock = [];     // genau drei verfügbare Shop-Fische
+  let coins = 30;
+  let shopOpen = false;
+  const SHOP_COST = 10;
+  const HATCH_MS = 8000;
   let selected = [];      // gewählte Elternfische (max. 2)
   let food = [];          // Futterflocken im Wasser
+  let bubbles = [];       // Essgeräusche (weißer Text), die nach oben steigen
+  let water = 100;        // Wasserqualität in Prozent
   let nextId = 1;
   let t = 0, last = performance.now();
   let natureOpen = false;
@@ -493,7 +580,9 @@
       speed: [rnd(4, 10), rnd(4, 10)],
       depth: [pick(['o', 'm', 'u']), pick(['o', 'm', 'u'])],
       school: [pick(['s', 'e']), pick(['s', 'e'])],
-      size: [rnd(0.7, 1.5), rnd(0.7, 1.5)]
+      size: [rnd(0.7, 1.5), rnd(0.7, 1.5)],
+      shy: [rnd(0, 1), rnd(0, 1)],
+      rest: [rnd(0, 1), rnd(0, 1)]
     };
   }
   const isLong = g => g.body.includes('l');
@@ -501,6 +590,8 @@
   const speedOf = g => (g.speed[0] + g.speed[1]) / 2;
   const depthOf = g => g.depth.reduce((a, b) => (DEPTH_RANK[a] >= DEPTH_RANK[b] ? a : b));
   const isSchool = g => g.school.includes('s');
+  const shyOf = g => (g.shy[0] + g.shy[1]) / 2;     // Scheu: 0 mutig, 1 sehr scheu
+  const restOf = g => (g.rest[0] + g.rest[1]) / 2;  // Ruhe: 0 immer aktiv, 1 oft ruhend
   const spriteOf = f => (isLong(f.genes) ? SPR.long : SPR.short);
   const dimsOf = f => ({ w: spriteOf(f).w * f.sc, h: spriteOf(f).right.length * f.sc });
   const sizeLabel = sc => (sc < 0.9 ? 'klein' : sc < 1.2 ? 'mittel' : 'groß');
@@ -516,9 +607,13 @@
       speed: [gamete(ga.speed), gamete(gb.speed)],
       depth: [gamete(ga.depth), gamete(gb.depth)],
       school: [gamete(ga.school), gamete(gb.school)],
-      size: [gamete(ga.size), gamete(gb.size)]
+      size: [gamete(ga.size), gamete(gb.size)],
+      shy: [gamete(ga.shy), gamete(gb.shy)],
+      rest: [gamete(ga.rest), gamete(gb.rest)]
     };
     // Mutationen (selten)
+    if (Math.random() < 0.08) { const k = ri(0, 1); g.shy[k] = clamp(g.shy[k] + rnd(-0.1, 0.1), 0, 1); }
+    if (Math.random() < 0.08) { const k = ri(0, 1); g.rest[k] = clamp(g.rest[k] + rnd(-0.1, 0.1), 0, 1); }
     if (Math.random() < 0.04) g.body[ri(0, 1)] = pick(['s', 'l']);
     if (Math.random() < 0.05) g.color[ri(0, 1)] = ri(1, 7);
     if (Math.random() < 0.10) {
@@ -539,7 +634,9 @@
       speed: [rnd(h.speed[0], h.speed[1]), rnd(h.speed[0], h.speed[1])],
       depth: [weighted(h.depth), weighted(h.depth)],
       school: [Math.random() < h.school ? 's' : 'e', Math.random() < h.school ? 's' : 'e'],
-      size: [rnd(h.size[0], h.size[1]), rnd(h.size[0], h.size[1])]
+      size: [rnd(h.size[0], h.size[1]), rnd(h.size[0], h.size[1])],
+      shy: [clamp(h.shy + rnd(-0.25, 0.25), 0, 1), clamp(h.shy + rnd(-0.25, 0.25), 0, 1)],
+      rest: [clamp(h.rest + rnd(-0.25, 0.25), 0, 1), clamp(h.rest + rnd(-0.25, 0.25), 0, 1)]
     };
   }
 
@@ -557,6 +654,9 @@
       spook: 0,                    // Sekunden, in denen der Fisch flieht
       sc: (genes.size[0] + genes.size[1]) / 2,   // Größenfaktor
       nextTurn: rnd(4, 12),
+      restT: 0,
+      hunger: 30,
+      health: 100,
       el: null,
       dir: 0
     };
@@ -617,8 +717,8 @@
   }
 
   function newFounder() {
-    if (herd.length >= MAX_HERD) {
-      showMsg(`Die Liste ist voll (maximal ${MAX_HERD} Fische).`);
+    if (herd.length + eggs.length >= MAX_HERD) {
+      showMsg(`Die Liste ist voll (maximal ${MAX_HERD} Fische und Eier).`);
       return null;
     }
     const f = makeFish(founderGenes(), 0, 'Neuer Fisch');
@@ -630,47 +730,141 @@
     if (selected.length !== 2) return;
     const [a, b] = selected;
     const n = parseInt(litterSel.value, 10);
-    if (herd.length + n > MAX_HERD) {
-      showMsg('Dafür ist in der Liste nicht genug Platz.');
+    if (herd.length + eggs.length + n > MAX_HERD) {
+      showMsg('Dafür ist in der Fischliste nicht genug Platz.');
       return;
     }
     const gen = Math.max(a.gen, b.gen) + 1;
-    for (let i = 0; i < n; i++) herd.push(makeFish(breedGenes(a, b), gen, 'Nachzucht'));
-    showMsg(`${n} Jungfische geschlüpft. Sie stehen in der Liste und können ins Becken gesetzt werden.`);
+    const parentX = a.inTank && b.inTank ? (a.x + b.x) / 2 : cols / 2;
+    const parentY = a.inTank && b.inTank ? (a.y + b.y) / 2 : rows * 0.55;
+    for (let i = 0; i < n; i++) {
+      const fish = makeFish(breedGenes(a, b), gen, 'Nachzucht');
+      eggs.push({
+        fish,
+        x: clamp(parentX + rnd(-3, 3), 0, Math.max(0, cols - 1)),
+        y: clamp(parentY + rnd(-2, 2), 1, Math.max(1, rows - 2)),
+        hatchAt: Date.now() + HATCH_MS,
+        el: null
+      });
+    }
+    showMsg(`${n} Eier gelegt. Die Jungfische schlüpfen in etwa 8 Sekunden.`);
     renderList();
+    renderEggs();
+    scheduleSave();
+  }
+
+  function renderEggs() {
+    for (const egg of eggs) {
+      if (!egg.el) {
+        egg.el = el('span', { class: 'egg', 'aria-hidden': 'true' }, '°');
+        eggLayer.append(egg.el);
+      }
+      egg.el.style.transform = `translate(${(egg.x * charW).toFixed(2)}px, ${(egg.y * LINE).toFixed(2)}px)`;
+    }
+  }
+
+  function updateEggs() {
+    const now = Date.now();
+    const ready = eggs.filter(egg => egg.hatchAt <= now);
+    if (!ready.length) { renderEggs(); return; }
+    eggs = eggs.filter(egg => egg.hatchAt > now);
+    let placed = 0;
+    for (const egg of ready) {
+      if (egg.el) egg.el.remove();
+      const fish = egg.fish;
+      fish.el = null;
+      fish.inTank = false;
+      herd.push(fish);
+      if (tankCount() < MAX_IN_TANK) {
+        putInTank(fish);
+        placed++;
+      }
+    }
+    const listed = ready.length - placed;
+    const hatchlings = ready.length === 1 ? 'Jungfisch' : 'Jungfische';
+    if (listed === 0) {
+      showMsg(`${ready.length} ${hatchlings} geschlüpft und ins Aquarium gesetzt.`);
+    } else if (placed === 0) {
+      showMsg(`${ready.length} ${hatchlings} geschlüpft. Das Aquarium ist voll; die Jungfische sind in der Fischliste.`);
+    } else {
+      showMsg(`${ready.length} ${hatchlings} geschlüpft: ${placed} im Aquarium, ${listed} wegen des vollen Beckens in der Fischliste.`);
+    }
+    renderList();
+    renderEggs();
+    scheduleSave();
   }
 
   // Klick/Leertaste: Futter ins Wasser geben
+  // Ein Klick streut 3 bis 5 Flocken, jede mit zufälligem Zeichen
+  const FLAKES = ['*', '°', 'o'];
   function dropFood(x, y) {
-    if (food.length >= 30) food.shift();
-    food.push({
-      x: clamp(x ?? ri(0, Math.max(0, cols - 1)), 0, Math.max(0, cols - 1)),
-      y: clamp(y ?? 1, 1, Math.max(1, rows - 2)),
-      age: 0
-    });
+    const n = ri(3, 5);
+    while (food.length + n > 30) {
+      const old = food.shift();
+      if (old.el) old.el.remove();
+    }
+    const cx = x ?? ri(0, Math.max(0, cols - 1));
+    const cy = y ?? 1;
+    for (let i = 0; i < n; i++) {
+      food.push({
+        x: clamp(cx + rnd(-2, 2), 0, Math.max(0, cols - 1)),
+        y: clamp(cy - rnd(0, 2), 1, Math.max(1, rows - 2)),
+        push: 0, phase: rnd(0, Math.PI * 2), ch: pick(FLAKES),
+        age: 0, eaten: false, el: null
+      });
+    }
   }
 
-  // Futter sinkt langsam, Fische in der Nähe schwimmen hin und fressen es
+  // Flocke fressen: weißes Geräusch erscheint und steigt 3 Sekunden nach oben
+  const SOUNDS = ['*crump*', '*yums*', '*munch*'];
+  let eatCount = 0, soundAt = ri(3, 5);
+  function eatFlake(p, f) {
+    p.eaten = true;
+    if (p.el) { p.el.remove(); p.el = null; }
+    f.hunger = Math.max(0, f.hunger - 12);
+    eatCount++;
+    if (eatCount >= soundAt) {            // nur bei jedem 3. bis 5. Pellet ein Geräusch
+      bubbles.push({ x: p.x, y: p.y, age: 0, text: pick(SOUNDS), el: null });
+      eatCount = 0;
+      soundAt = ri(3, 5);
+    }
+  }
+
+  // Flocken schweben langsam, schwanken seitlich, werden von Fischen angestoßen und gefressen
   function updateFood(dt) {
+    const maxX = Math.max(0, cols - 1);
+    const maxY = Math.max(1, rows - 2);
     for (const p of food) {
       p.age += dt;
-      if (p.y < rows - 2) p.y = Math.min(rows - 2, p.y + dt * 2.5);
+      p.y = Math.min(maxY, p.y + dt * 0.6);
+      p.x += Math.sin(t * 1.3 + p.phase) * dt * 0.8;
+      p.x += p.push;
+      p.push *= Math.max(0, 1 - dt * 2);
+      p.x = clamp(p.x, 0, maxX);
     }
-    food = food.filter(p => p.age < 12);
-    if (food.length === 0) return;
 
     for (const f of herd) {
-      if (!f.inTank || food.length === 0) continue;
-      const mouthX = f.vx > 0 ? f.x + dimsOf(f).w : f.x;
-      const mouthY = f.y;
+      if (!f.inTank) continue;
+      const dm = dimsOf(f);
+      const mouthX = f.vx > 0 ? f.x + dm.w : f.x;
+      const mouthY = f.y + dm.h / 2;
+      // Fische, die dicht an Flocken vorbeischwimmen, verwirbeln sie leicht
+      for (const p of food) {
+        if (p.eaten) continue;
+        if (Math.abs(p.x - (f.x + dm.w / 2)) < dm.w / 2 + 1 && Math.abs(p.y - mouthY) < 1) {
+          p.push += f.vx * dt * 0.02;
+        }
+      }
+      // Nächste Flocke in Reichweite: der Fisch schwimmt hin
       let best = null, bd = Infinity;
       for (const p of food) {
+        if (p.eaten) continue;
         const d = Math.hypot(p.x - mouthX, (p.y - mouthY) * 2);
         if (d < bd) { bd = d; best = p; }
       }
-      if (!best || bd > 30) continue;
-      if (bd < 2) {
-        food = food.filter(p => p !== best);   // gefressen
+      if (!best || bd > 30 * (1.2 - shyOf(f.genes))) continue;
+      if (bd < 1.5) {
+        eatFlake(best, f);
         continue;
       }
       const dir = best.x >= mouthX ? 1 : -1;
@@ -678,6 +872,49 @@
       f.vy = clamp((best.y - mouthY) * 0.8, -2, 2);
       f.nextTurn = Math.max(f.nextTurn, 2);
     }
+
+    food = food.filter(p => {
+      if (!p.eaten && p.age < 15) return true;
+      if (p.el) p.el.remove();
+      return false;
+    });
+
+    for (const b of bubbles) {
+      b.age += dt;
+      b.y -= dt * 0.5;               // langsam nach oben
+    }
+    bubbles = bubbles.filter(b => {
+      if (b.age < 3) return true;
+      if (b.el) b.el.remove();
+      return false;
+    });
+  }
+
+  // Darstellung: Flocken und Geräusche als eigene Elemente, damit sie sanft schweben
+  function renderFood() {
+    for (const p of food) {
+      if (!p.el) {
+        p.el = el('pre', { class: 'fx c' + C_FOOD });
+        p.el.textContent = p.ch;
+        foodLayer.append(p.el);
+      }
+      p.el.style.transform = `translate(${(p.x * charW).toFixed(2)}px, ${(p.y * LINE).toFixed(2)}px)`;
+    }
+    for (const b of bubbles) {
+      if (!b.el) {
+        b.el = el('pre', { class: 'fx bubble' });
+        b.el.textContent = b.text;
+        foodLayer.append(b.el);
+      }
+      b.el.style.transform = `translate(${(b.x * charW).toFixed(2)}px, ${(b.y * LINE).toFixed(2)}px)`;
+    }
+  }
+
+  function clearFood() {
+    for (const p of food) if (p.el) p.el.remove();
+    for (const b of bubbles) if (b.el) b.el.remove();
+    food = [];
+    bubbles = [];
   }
 
   // ---------- DOM-Hilfen ----------
@@ -701,18 +938,84 @@
 
   function describe(f) {
     const g = f.genes;
-    return `${isLong(g) ? 'lang' : 'kurz'}, ${DEPTH_LABEL[depthOf(g)]}, ${isSchool(g) ? 'Schwarm' : 'Einzelgänger'}`;
+    return `${isLong(g) ? 'lang' : 'kurz'}, ${DEPTH_LABEL[depthOf(g)]}, ${isSchool(g) ? 'Schwarm' : 'Einzelgänger'}, ${shyOf(g) > 0.6 ? 'scheu' : shyOf(g) < 0.4 ? 'mutig' : 'ausgeglichen'}, ${restOf(g) > 0.5 ? 'ruhig' : 'aktiv'}`;
+  }
+
+  function fishImage(f) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'fish-portrait');
+    svg.setAttribute('viewBox', '0 0 64 42');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `${f.name}, ${isLong(f.genes) ? 'langgestaltig' : 'kurzgestaltig'}, ${DEPTH_LABEL[depthOf(f.genes)]}`);
+    const fill = PAL[colorOf(f.genes)];
+    const tail = document.createElementNS(ns, 'path');
+    tail.setAttribute('d', 'M 15 21 L 4 12 L 4 30 Z');
+    tail.setAttribute('fill', fill);
+    const body = document.createElementNS(ns, 'ellipse');
+    body.setAttribute('cx', isLong(f.genes) ? '34' : '32');
+    body.setAttribute('cy', '21');
+    body.setAttribute('rx', isLong(f.genes) ? '20' : '14');
+    body.setAttribute('ry', '9');
+    body.setAttribute('fill', fill);
+    const eye = document.createElementNS(ns, 'circle');
+    eye.setAttribute('cx', isLong(f.genes) ? '48' : '42');
+    eye.setAttribute('cy', '18');
+    eye.setAttribute('r', '1.6');
+    eye.setAttribute('fill', '#041a2b');
+    svg.append(tail, body, eye);
+    return svg;
+  }
+
+  function ensureShopStock() {
+    shopStock = Array.isArray(shopStock) ? shopStock.slice(0, 3) : [];
+    while (shopStock.length < 3) shopStock.push(makeFish(founderGenes(), 0, 'Shop'));
+  }
+
+  function renderShop() {
+    ensureShopStock();
+    shopCoinsEl.textContent = `Guthaben: ${coins} Münzen`;
+    shopList.replaceChildren();
+    shopStock.forEach((f, index) => {
+      const li = el('li', { class: 'fish shop-fish' });
+      const info = el('div');
+      info.append(
+        el('strong', {}, f.name),
+        el('div', { class: 'meta' }, `${isLong(f.genes) ? 'lang' : 'kurz'} · ${sizeLabel(f.sc)} · ${PAL[colorOf(f.genes)] ? 'Farbe ' + colorOf(f.genes) : ''}`),
+        el('div', { class: 'meta' }, `Verhalten: ${describe(f)}`)
+      );
+      const buy = actionButton(`Kaufen · ${SHOP_COST} Münzen`, undefined, () => buyShopFish(index), `${f.name} für ${SHOP_COST} Münzen kaufen`);
+      buy.disabled = coins < SHOP_COST || herd.length + eggs.length >= MAX_HERD;
+      info.append(buy);
+      li.append(fishImage(f), info);
+      shopList.append(li);
+    });
+  }
+
+  function buyShopFish(index) {
+    ensureShopStock();
+    if (coins < SHOP_COST) { showMsg('Dafür hast du nicht genug Münzen.'); return; }
+    if (herd.length + eggs.length >= MAX_HERD) { showMsg('Die Fischliste ist voll. Entferne erst einen Fisch.'); return; }
+    const fish = shopStock[index];
+    if (!fish) return;
+    coins -= SHOP_COST;
+    fish.origin = 'Shop';
+    fish.inTank = false;
+    fish.el = null;
+    herd.push(fish);
+    shopStock[index] = makeFish(founderGenes(), 0, 'Shop');
+    renderList();
+    showMsg(`${fish.name} wurde gekauft und in die Fischliste aufgenommen.`);
+    scheduleSave();
   }
 
   function renderList() {
+
     scheduleSave();
     listEl.replaceChildren();
     for (const f of herd) {
       const g = f.genes;
       const li = el('li', { class: 'fish' });
-      const sw = el('span', { class: 'swatch' });
-      sw.style.background = PAL[colorOf(g)];
-      sw.setAttribute('aria-hidden', 'true');
 
       const info = el('div');
       info.append(
@@ -721,6 +1024,7 @@
           `Generation ${f.gen} · ${isLong(g) ? 'lang' : 'kurz'} · ${sizeLabel(f.sc)} (${f.sc.toFixed(2)}) · Tempo ${speedOf(g).toFixed(1)}`),
         el('div', { class: 'meta' }, `Verhalten: ${describe(f)}`),
         el('div', { class: 'meta' }, `Herkunft: ${f.origin}`),
+        el('div', { class: 'meta' }, `Hunger ${Math.round(f.hunger)} % · Gesundheit ${Math.round(f.health)} %`),
         el('div', { class: 'meta' },
           `Erbanlagen: Gestalt ${g.body.join('')} · Farbe ${g.color.join('/')} · Tiefe ${g.depth.join('')} · Schwarm ${g.school.join('')} · Größe ${g.size.map(v => v.toFixed(1)).join('/')}`)
       );
@@ -736,17 +1040,18 @@
       );
       info.append(actions);
 
-      li.append(sw, info);
+      li.append(fishImage(f), info);
       listEl.append(li);
     }
 
-    countEl.textContent = `${herd.length} Fische insgesamt · ${tankCount()} im Becken`;
+    countEl.textContent = `${herd.length} Fische insgesamt · ${tankCount()} im Becken · ${eggs.length} Eier`;
     if (selected.length === 2) {
       pairEl.textContent = `Elternpaar: ${selected[0].name} × ${selected[1].name}`;
     } else {
       pairEl.textContent = `Gewählte Eltern: ${selected.length} von 2`;
     }
     breedBtn.disabled = selected.length !== 2;
+    if (shopOpen) renderShop();
   }
 
   // ---------- Natur ----------
@@ -775,17 +1080,10 @@
     };
   }
 
-  // Hintergrund: Szene des Lebensraums am Grund, Wasser darüber leer
+  // Gleiche Optik wie das Aquarium: die Pflanzen und der Schwebestoff kommen von draw()
   function renderPondBg() {
-    if (!pond) { pondBg.textContent = ''; return; }
-    const { cols: C, rows: R, habitat: h } = pond;
-    const lines = [];
-    for (let r = 0; r < R; r++) lines.push(' '.repeat(C));
-    h.scene.forEach((ln, i) => {
-      const row = R - h.scene.length + i;
-      if (row >= 0 && row < R) lines[row] = tile(ln, C);
-    });
-    pondBg.textContent = lines.join('\n');
+    pondBg.textContent = '';
+    pondLayer.style.top = '0px';
   }
 
   function spawnPondFish() {
@@ -798,10 +1096,16 @@
     pond.fish.push(f);
   }
 
+  // Wasserhöhe und Untergrund je Lebensraum; zone = Zeilen, in denen Fische schwimmen
+  function pondGeom(h, R) {
+    return { top: 0, zone: R };
+  }
+
   function resetPond(h) {
     const d = waterDims();
     pondLayer.replaceChildren();
-    pond = { habitat: h, cols: d.cols, rows: d.rows, fish: [], pending: 0, nextSpawn: 0 };
+    const g = pondGeom(h, d.rows);
+    pond = { habitat: h, cols: d.cols, total: d.rows, top: g.top, rows: g.zone, fish: [], pending: 0, nextSpawn: 0 };
     for (let i = 0; i < h.pondSize; i++) spawnPondFish();
     renderPondBg();
   }
@@ -809,8 +1113,11 @@
   function sizePond() {
     if (!pond) return;
     const d = waterDims();
+    const g = pondGeom(pond.habitat, d.rows);
     pond.cols = d.cols;
-    pond.rows = d.rows;
+    pond.total = d.rows;
+    pond.top = g.top;
+    pond.rows = g.zone;
     renderPondBg();
   }
 
@@ -824,7 +1131,7 @@
   function pondHit(e) {
     const r = natureWater.getBoundingClientRect();
     const cx = (e.clientX - r.left) / charW;
-    const cy = (e.clientY - r.top) / LINE;
+    const cy = (e.clientY - r.top) / LINE - pond.top;
     let best = null, bd = Infinity;
     for (const f of pond.fish) {
       const { w, h } = dimsOf(f);
@@ -860,25 +1167,35 @@
       renderList();
       updateStats();
     } else {
-      f.spook = 1.5;   // der Fisch flieht kurz
+      f.spook = 1 + 2 * shyOf(f.genes);   // der Fisch flieht, scheue Fische länger
       catchMsg.textContent = 'Der Fisch ist entwischt. Versuch es noch einmal.';
     }
   }
 
-  function setView(view) {
-    natureOpen = view === 'nature';
-    natureSec.hidden = !natureOpen;
-    viewAqua.setAttribute('aria-pressed', String(!natureOpen));
-    viewNature.setAttribute('aria-pressed', String(natureOpen));
-    if (natureOpen) {
-      if (!pond || pond.habitat !== selectedHab) resetPond(selectedHab);
-      else sizePond();
+  // ---------- Becken-Anzeige ----------
+  // Seetang: jedes Segment ist ein eigenes Element, das sich mit Subzeichen-Genauigkeit bewegt (wie das Futter)
+  function renderPlants() {
+    for (const p of plants) {
+      if (!p.segs) {
+        p.segs = [];
+        for (let k = 0; k < p.h; k++) {
+          const seg = el('pre', { class: 'fx c' + (k % 2 ? C_SEA1 : C_SEA2) }, '|');
+          plantLayer.append(seg);
+          p.segs.push(seg);
+        }
+      }
+      for (let k = 0; k < p.h; k++) {
+        const sway = Math.sin(t * 1.6 + p.phase + k * 0.6) * (0.6 + k * 0.25);
+        const ch = sway < -0.3 ? '(' : sway > 0.3 ? ')' : '|';
+        const seg = p.segs[k];
+        if (seg.textContent !== ch) seg.textContent = ch;
+        seg.style.transform = `translate(${((p.x + sway) * charW).toFixed(2)}px, ${((rows - 1 - k) * LINE).toFixed(2)}px)`;
+      }
     }
-    last = performance.now();
   }
 
-  // ---------- Becken-Anzeige ----------
   function layout() {
+    for (const p of plants) for (const s of p.segs || []) s.remove();
     const plantCount = Math.max(3, Math.floor(cols / 9));
     plants = Array.from({ length: plantCount }, () => ({
       x: ri(0, Math.max(0, cols - 1)),
@@ -891,9 +1208,19 @@
     }));
   }
 
+  // Sichtbare Größe des Bildschirms; visualViewport ist auf dem iPhone genauer
+  function viewSize() {
+    const vv = window.visualViewport;
+    return {
+      w: Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth),
+      h: Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight)
+    };
+  }
+
   function resize() {
-    cols = Math.max(20, Math.floor(window.innerWidth / charW));
-    rows = Math.max(10, Math.floor(window.innerHeight / LINE));
+    const v = viewSize();
+    cols = Math.max(20, Math.floor(v.w / charW));
+    rows = Math.max(10, Math.floor(v.h / LINE));
     layout();
     sizePond();
   }
@@ -902,7 +1229,10 @@
   function updateFish(f, dt, W) {
     const dm = dimsOf(f);
     if (f.spook > 0) f.spook -= dt;
-    const sp = speedOf(f.genes) * (f.spook > 0 ? 2 : 1);
+    if (f.restT > 0) f.restT -= dt;
+    else if (Math.random() < dt * (0.03 + restOf(f.genes) * 0.25)) f.restT = rnd(2, 5);
+    const resting = f.restT > 0;
+    const sp = speedOf(f.genes) * (f.spook > 0 ? 2 : 1) * (resting ? 0.2 : 1);
     const maxY = Math.max(0, W.rows - 2 - dm.h);
     const maxX = Math.max(0, W.cols - dm.w);
 
@@ -913,14 +1243,22 @@
 
     // Verhalten: Schwarm oder Einzelgänger
     if (isSchool(f.genes)) {
-      const mates = W.fish.filter(o => o !== f && o.inTank && isSchool(o.genes) && depthOf(o.genes) === depthOf(f.genes) && dist(f, o) < 14);
+      const mates = W.fish.filter(o => o !== f && o.inTank && isSchool(o.genes) && depthOf(o.genes) === depthOf(f.genes) && dist(f, o) < 20);
       if (mates.length) {
+        const coh = 0.8 + 0.8 * (1 - shyOf(f.genes));   // scheue Fische bleiben enger beisammen
+        const avgVy = avg(mates, o => o.vy);
+        const tooClose = mates.filter(o => dist(f, o) < 2.5);
         const avgVx = avg(mates, o => o.vx);
         const cx = avg(mates, o => o.x);
         const cy = avg(mates, o => o.y);
-        f.vx += (avgVx - f.vx) * 1.5 * dt;      // gleiche Richtung wie der Schwarm
-        f.vx += (cx - f.x) * 0.3 * dt;           // zusammenbleiben (waagerecht)
-        f.vy += (cy - f.y) * 0.3 * dt;           // zusammenbleiben (senkrecht)
+        f.vx += (avgVx - f.vx) * 3.0 * dt;      // gleiche Richtung wie der Schwarm
+        f.vy += (avgVy - f.vy) * 3.0 * dt;      // gleiche Höhe wie der Schwarm
+        f.vx += (cx - f.x) * coh * dt;           // zusammenbleiben (waagerecht)
+        f.vy += (cy - f.y) * coh * dt;           // zusammenbleiben (senkrecht)
+        for (const o of tooClose) {              // nicht übereinander schwimmen
+          f.vx += Math.sign(f.x - o.x || 1) * 2 * dt;
+          f.vy += Math.sign(f.y - o.y || 1) * 1 * dt;
+        }
       }
     } else {
       let near = null, nd = Infinity;
@@ -929,7 +1267,7 @@
         const d = dist(f, o);
         if (d < nd) { nd = d; near = o; }
       }
-      if (near && nd < 9) {               // Einzelgänger halten Abstand
+      if (near && nd < 6 + 6 * shyOf(f.genes)) {               // Einzelgänger halten Abstand
         f.vx += Math.sign(f.x - near.x || 1) * sp * 1.5 * dt;
         f.vy += Math.sign(f.y - near.y || 1) * 1.0 * dt;
       }
@@ -937,7 +1275,7 @@
 
     // Zufälliges Wenden (nur Einzelgänger, Schwärme folgen dem Schwarm)
     f.nextTurn -= dt;
-    if (f.nextTurn <= 0) {
+    if (f.nextTurn <= 0 && !resting) {
       if (!isSchool(f.genes)) f.vx = -f.vx * rnd(0.9, 1.1);
       f.nextTurn = rnd(3, 7);
     }
@@ -960,6 +1298,7 @@
     const W = { cols, rows, fish: herd };
     for (const f of herd) if (f.inTank) updateFish(f, dt, W);
     updateFood(dt);
+    careTick(dt);
   }
 
   function updatePond(dt, now) {
@@ -990,6 +1329,7 @@
           f.dir = dir;
         }
         f.el.style.display = 'block';
+        f.el.style.opacity = f.health < 40 ? '0.5' : '1';
         f.el.style.transform = `translate(${(f.x * charW).toFixed(2)}px, ${(f.y * LINE).toFixed(2)}px)`;
       } else if (f.el) {
         f.el.style.display = 'none';
@@ -1010,16 +1350,6 @@
     };
 
     for (const d of dust) put(d.x, d.y, '.', C_DUST);
-    for (const p of food) put(p.x, p.y, '*', C_FOOD);
-
-    for (const p of plants) {
-      for (let k = 0; k < p.h; k++) {
-        const y = rows - 1 - k;
-        const sway = Math.round(Math.sin(t * 1.6 + p.phase + k * 0.6) * (0.6 + k * 0.25));
-        const c = sway < 0 ? '(' : sway > 0 ? ')' : '|';
-        put(p.x + sway, y, c, k % 2 ? C_SEA1 : C_SEA2);
-      }
-    }
 
     let html = '';
     for (let y = 0; y < rows; y++) {
@@ -1043,13 +1373,36 @@
 
   // ---------- Ereignisse ----------
   toggle.addEventListener('click', () => {
-    const open = panel.hidden;
-    panel.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
+    if (shopOpen) {
+      shopOpen = false;
+      shopPanel.hidden = true;
+      panel.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    const showList = panel.hidden;
+    panel.hidden = !showList;
+    toggle.setAttribute('aria-expanded', String(showList));
   });
 
-  viewAqua.addEventListener('click', () => setView('aqua'));
-  viewNature.addEventListener('click', () => setView('nature'));
+  openShopBtn.addEventListener('click', () => {
+    if (panel.hidden || shopOpen) return;
+    ensureShopStock();
+    renderShop();
+    shopOpen = true;
+    panel.hidden = true;
+    shopPanel.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+  });
+
+  backToListBtn.addEventListener('click', () => {
+    shopOpen = false;
+    shopPanel.hidden = true;
+    panel.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+  });
+
+  // Die Natur-Ansicht ist entfernt; der einzige Ansichtswechsel läuft über den „o“-Schalter.
 
   newBtn.addEventListener('click', () => {
     const f = newFounder();
@@ -1059,9 +1412,9 @@
   breedBtn.addEventListener('click', breedPair);
 
   document.addEventListener('pointerdown', e => {
-    if (e.target.closest('#panel, #nav, #natureInfo, #habitats')) return;
+    if (e.target.closest('#panel, #shopPanel, #nav, #natureInfo, #habitats')) return;
     if (natureOpen) {
-      if (!pond || !e.target.closest('#natureWater')) return;
+      if (!pond) return;
       const f = pondHit(e);
       if (f) tryCatch(f);
       return;
@@ -1081,39 +1434,121 @@
     }
   });
 
+  // Größe neu anpassen: bei Drehung, Fenstergröße, Adressleiste und beim Öffnen aus dem Home-Bildschirm
   let resizeTimer;
-  window.addEventListener('resize', () => {
+  const refit = () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { measure(); resize(); }, 150);
-  });
+    resizeTimer = setTimeout(() => { measure(); resize(); }, 120);
+  };
+  window.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', refit);
+  window.addEventListener('pageshow', refit);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(document.documentElement);
 
   function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     if (natureOpen) {
       updatePond(dt * SPEED, now);
+      t += dt * SPEED;
+      draw();
       renderFishList(pond ? pond.fish : [], pondLayer);
     } else {
       update(dt * SPEED);
+      updateEggs();
       draw();
+      renderPlants();
       renderFishList(herd, fishLayer);
+      renderFood();
     }
     requestAnimationFrame(frame);
   }
+
+  // ---------- Pflege ----------
+  const careStatusEl = document.getElementById('careStatus');
+  const careInfoEl = document.getElementById('careInfo');
+  let lastCare = '';
+
+  function careSummary() {
+    const alive = herd.filter(f => f.inTank);
+    return {
+      alive: alive.length,
+      hungry: alive.filter(f => f.hunger >= 60).length,
+      sick: alive.filter(f => f.health < 40).length
+    };
+  }
+
+  function updateCareStatus() {
+    const c = careSummary();
+    const w = Math.round(water);
+    const txt = `Wasser ${w} % · ${c.hungry} hungrig · ${c.sick} krank`;
+    if (txt === lastCare) return;
+    lastCare = txt;
+    careStatusEl.textContent = txt;
+    careInfoEl.textContent = `Wasserqualität: ${w} %. Hungrige Fische: ${c.hungry}. Kranke Fische: ${c.sick}.`;
+  }
+
+  // Zeit läuft: Wasser wird trüber, Fische werden hungrig; ohne Pflege werden sie krank
+  function careTick(dt) {
+    const alive = herd.filter(f => f.inTank);
+    water = Math.max(0, water - dt * (1 + 0.2 * alive.length) / 60);
+    for (const f of alive) {
+      f.hunger = Math.min(100, f.hunger + dt / 40);
+      const sick = water < 30 || f.hunger >= 90;
+      if (sick) f.health = Math.max(0, f.health - dt / 50);
+      else if (f.hunger < 40 && water > 60) f.health = Math.min(100, f.health + dt / 100);
+    }
+    const dead = herd.filter(f => f.inTank && f.health <= 0);
+    if (dead.length) {
+      for (const f of dead) if (f.el) f.el.remove();
+      herd = herd.filter(f => !dead.includes(f));
+      selected = selected.filter(f => !dead.includes(f));
+      showMsg(dead.map(f => `${f.name} ist gestorben.`).join(' '));
+      renderList();
+    }
+    updateCareStatus();
+  }
+
+  // Nach dem Laden: Zeit seit dem letzten Speichern anrechnen (Wasser und Hunger, ohne Tod)
+  function catchUp(savedAt) {
+    const ms = Date.parse(savedAt);
+    if (!ms) return;
+    const sec = Math.min(12 * 3600, Math.max(0, (Date.now() - ms) / 1000));
+    const alive = herd.filter(f => f.inTank).length;
+    water = Math.max(0, water - sec * (1 + 0.2 * alive) / 60);
+    for (const f of herd) if (f.inTank) f.hunger = Math.min(100, f.hunger + sec / 40);
+    updateCareStatus();
+  }
+
+  document.getElementById('waterBtn').addEventListener('click', () => {
+    water = 100;
+    updateCareStatus();
+    showMsg('Frisches Wasser ist eingefüllt.');
+  });
 
   // ---------- Speichern ----------
   const saveInfo = document.getElementById('saveInfo');
   const importFile = document.getElementById('importFile');
   const GENE_KEYS = ['body', 'color', 'speed', 'depth', 'school', 'size'];
 
+  function serializeFish(f) {
+    return { id: f.id, name: f.name, genes: f.genes, gen: f.gen, origin: f.origin, inTank: f.inTank, hunger: f.hunger, health: f.health };
+  }
+
   function snapshot() {
+    ensureShopStock();
     return {
       app: 'ascii-aquarium',
-      version: 1,
+      version: 2,
       savedAt: new Date().toISOString(),
       nextId,
       catches: { ...catches },
-      fish: herd.map(f => ({ id: f.id, name: f.name, genes: f.genes, gen: f.gen, origin: f.origin, inTank: f.inTank }))
+      water: Math.round(water * 10) / 10,
+      coins,
+      fish: herd.map(serializeFish),
+      shopStock: shopStock.map(serializeFish),
+      eggs: eggs.map(egg => ({ fish: serializeFish(egg.fish), x: egg.x, y: egg.y, hatchAt: egg.hatchAt }))
     };
   }
 
@@ -1123,22 +1558,61 @@
 
   function applyState(state) {
     herd.forEach(f => { if (f.el) f.el.remove(); });
+    eggs.forEach(egg => { if (egg.el) egg.el.remove(); });
     herd = [];
+    eggs = [];
+    shopStock = [];
+    eggLayer.replaceChildren();
     selected = [];
     Object.keys(catches).forEach(k => delete catches[k]);
     Object.assign(catches, state.catches || {});
+    water = typeof state.water === 'number' ? state.water : 100;
+    coins = Number.isFinite(state.coins) && state.coins >= 0 ? Math.floor(state.coins) : 30;
+    nextId = Math.max(nextId, Number(state.nextId) || 1);
     let maxId = 0;
-    for (const d of state.fish) {
-      if (!validGenes(d.genes)) continue;
-      const f = makeFish(d.genes, Number(d.gen) || 0, typeof d.origin === 'string' ? d.origin : 'Zucht');
-      f.id = Number(d.id) || f.id;
+
+    function restoreFish(d, fallbackOrigin) {
+      if (!d || !validGenes(d.genes)) return null;
+      const genes = JSON.parse(JSON.stringify(d.genes));
+      if (!genes.shy) genes.shy = [rnd(0, 1), rnd(0, 1)];
+      if (!genes.rest) genes.rest = [rnd(0, 1), rnd(0, 1)];
+      const f = makeFish(genes, Number(d.gen) || 0, typeof d.origin === 'string' ? d.origin : fallbackOrigin);
+      f.id = Number(d.id) > 0 ? Number(d.id) : f.id;
       f.name = typeof d.name === 'string' ? d.name : 'Fisch ' + f.id;
+      f.hunger = typeof d.hunger === 'number' ? d.hunger : 30;
+      f.health = typeof d.health === 'number' ? d.health : 100;
       maxId = Math.max(maxId, f.id);
+      return f;
+    }
+
+    for (const d of Array.isArray(state.fish) ? state.fish : []) {
+      const f = restoreFish(d, 'Zucht');
+      if (!f) continue;
       herd.push(f);
       if (d.inTank && tankCount() < MAX_IN_TANK) putInTank(f);
     }
+    for (const d of Array.isArray(state.shopStock) ? state.shopStock.slice(0, 3) : []) {
+      const f = restoreFish(d, 'Shop');
+      if (f) { f.origin = 'Shop'; f.inTank = false; shopStock.push(f); }
+    }
+    for (const record of Array.isArray(state.eggs) ? state.eggs : []) {
+      const fish = restoreFish(record && record.fish, 'Nachzucht');
+      if (!fish) continue;
+      fish.inTank = false;
+      const hatchAt = Number(record.hatchAt);
+      eggs.push({
+        fish,
+        x: Number.isFinite(record.x) ? clamp(record.x, 0, Math.max(0, cols - 1)) : cols / 2,
+        y: Number.isFinite(record.y) ? clamp(record.y, 1, Math.max(1, rows - 2)) : rows * 0.55,
+        hatchAt: Number.isFinite(hatchAt) ? hatchAt : Date.now() + HATCH_MS,
+        el: null
+      });
+    }
     nextId = Math.max(nextId, maxId + 1);
+    ensureShopStock();
     renderList();
+    renderShop();
+    renderEggs();
     updateStats();
   }
 
@@ -1182,6 +1656,7 @@
       const data = JSON.parse(raw);
       if (!data || !Array.isArray(data.fish)) return false;
       applyState(data);
+      catchUp(data.savedAt);
       showMsg('Dein gespeichertes Aquarium ist geladen.');
       return true;
     } catch (e) {
@@ -1230,8 +1705,10 @@
   window.addEventListener('pagehide', () => saveNow(false));
 
   // Start
-  panel.hidden = window.innerWidth < 800;
-  toggle.setAttribute('aria-expanded', String(!panel.hidden));
+  panel.hidden = true;
+  shopPanel.hidden = true;
+  shopOpen = false;
+  toggle.setAttribute('aria-expanded', 'false');
   measure();
   resize();
   if (document.fonts && document.fonts.ready) {
@@ -1242,6 +1719,8 @@
   selectHabitat(selectedHab);
   updateStats();
   renderList();
+  setTimeout(refit, 300);
+  setTimeout(refit, 1000);
   requestAnimationFrame(frame);
 })();
 </script>
